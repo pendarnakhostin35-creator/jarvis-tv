@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="jarvis-wrapper" content="4">
-<meta name="jarvis-release" content="0.4.0">
+<meta name="jarvis-release" content="0.4.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#020617">
 <title>J.A.R.V.I.S // Holographic Interface</title>
@@ -33,12 +33,18 @@ canvas{display:block}#hudCanvas{position:absolute;inset:0;width:1280px;height:72
 .footer{position:absolute;bottom:22px;left:36px;right:36px;display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(0,243,255,.25);padding-top:8px;font:11px monospace;color:rgba(0,243,255,.64);z-index:3}.footer #notice{direction:rtl;font:12px system-ui,sans-serif;max-width:900px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .overlay{position:absolute;inset:0;z-index:10;background:rgba(2,6,23,.94);display:none;align-items:center;justify-content:center;direction:rtl}.overlay.open{display:flex}.dial{width:640px;max-height:620px;overflow:auto;background:linear-gradient(140deg,rgba(0,243,255,.11),rgba(2,6,23,.98));border:1px solid var(--cyan);padding:26px;box-shadow:0 0 40px rgba(0,243,255,.15);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}.dial h2{font-size:23px;margin:0 0 14px}.dial p{font-size:14px;line-height:1.65;color:rgba(0,243,255,.8);margin:9px 0}.dial label{display:block;font-size:14px;margin:13px 0 6px}.dial input{direction:ltr;text-align:left}.dial-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-start}.dial-actions button{min-width:110px}.warn-text{color:var(--amber)!important}.tasklist{display:grid;gap:7px;max-height:260px;overflow:auto}.taskrow{display:flex;gap:8px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}.taskrow button{min-height:28px;padding:4px 9px;font-size:12px}.taskrow span{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.live-status{position:absolute;z-index:2;left:324px;top:87px;width:632px;min-height:64px;padding:9px 16px;text-align:center;direction:ltr;background:rgba(2,6,23,.89);border:1px solid rgba(0,243,255,.6);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%,0 12px);box-shadow:inset 0 0 20px rgba(0,243,255,.07);pointer-events:none}
+.live-status .release{display:flex;justify-content:center;align-items:center;gap:12px;font:700 16px ui-monospace,monospace;letter-spacing:.13em;color:#00f3ff}.live-status .release b{font-size:18px;color:#020617;background:#00f3ff;padding:3px 9px;letter-spacing:.04em}.live-status .last-check{direction:rtl;color:rgba(0,243,255,.88);font-size:17px;line-height:1.45;white-space:normal;margin-top:6px}
+.live-status[data-state="ok"]{border-color:#00f3ff;box-shadow:inset 0 0 20px rgba(0,243,255,.15)}.live-status[data-state="warn"]{border-color:#ff9d00}.live-status[data-state="warn"] .last-check{color:#ff9d00}
+.footer #notice{font-size:14px}
+.header-actions #refreshButton{border-color:#00f3ff;background:rgba(0,243,255,.12);font-weight:700}
 </style>
 </head>
 <body>
 <div id="stage">
 <canvas id="hudCanvas" width="1280" height="720" aria-hidden="true"></canvas>
-<header class="header"><div class="brand">J.A.R.V.I.S<small>HOLOGRAPHIC INTERFACE / V0.4 LIVE</small></div><div class="header-actions"><span id="apiLabel" class="api-label">API NOT CONNECTED</span><button id="refreshButton" title="بررسی نسخه جدید">⟳ Refresh</button><button id="updateSource">آپدیت</button><button id="projectsButton">پروژه‌ها</button><button id="settings">تنظیمات اتصال</button><button id="exit">خروج</button></div></header>
+<header class="header"><div class="brand">J.A.R.V.I.S<small>HOLOGRAPHIC INTERFACE / V0.4.1 LIVE</small></div><div class="header-actions"><span id="apiLabel" class="api-label">API NOT CONNECTED</span><button id="refreshButton" title="بررسی نسخه جدید">⟳ Refresh</button><button id="updateSource">آپدیت</button><button id="projectsButton">پروژه‌ها</button><button id="settings">تنظیمات اتصال</button><button id="exit">خروج</button></div></header>
+<section class="live-status" id="liveStatus" data-state="idle" aria-label="نسخه و وضعیت آپدیت"><div class="release">JARVIS LIVE <b>0.4.1</b></div><div class="last-check" id="updateMessage" role="status">منتظر بررسی نسخه آنلاین</div></section>
 <section class="hud time-panel"><h2 class="label">LOCAL TIME <small>TV CLOCK</small></h2><div class="clock" id="clock">--:--:--</div><div class="date" id="date">—</div><div class="weather"><div class="temp" id="temp">--°</div><div class="weather-desc" id="weatherDesc">آب‌وهوا در دسترس نیست<small>VANCOUVER · OPEN-METEO</small></div></div></section>
 <section class="hud sys-panel"><h2 class="label">SYSTEM TELEMETRY <small>ACTUAL</small></h2><div class="gauges"><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="cpuCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="cpu">--</strong><small>APP CPU</small></div><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="ramCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="ram">--</strong><small>SYSTEM RAM</small></div></div><div class="network-info"><span id="network">NETWORK: UNKNOWN</span><span id="netLight">●</span></div><svg class="spark" viewBox="0 0 234 24" preserveAspectRatio="none"><path d="M0 23H234" stroke="rgba(0,243,255,.2)"/><polyline id="sparkline" points=""/></svg></section>
 <section class="hud agent-panel"><h2 class="label">AGENT MATRIX <small>SELECT</small></h2><div class="agents" id="agentList"></div><p class="agent-footer">Jarvis و ChatGPT از یک سرویس OpenAI استفاده می‌کنند. Claude و Grok اتصال جداگانه می‌خواهند.</p></section>
@@ -142,7 +148,8 @@ updateAPI(false);setMode('standby');addLine('SYSTEM','هسته آماده است
 // Live update controls. The native wrapper handles download, validation and offline storage.
 $('refreshButton').onclick=()=>{if(native&&AndroidTV.refreshHud){if(!jarvisMayRefresh()){note('اول فرمان جاری یا ورودی را تمام کن.');return}AndroidTV.refreshHud()}else{location.reload()}};
 $('updateSource').onclick=()=>{if(native&&AndroidTV.updateSettings)AndroidTV.updateSettings();else note('منبع آپدیت از تنظیمات برنامه Android TV تعیین می‌شود.')};
-window.jarvisUpdateState=(s)=>note(s);
+window.jarvisUpdateState=(s)=>{note(s);$('updateMessage').textContent=s;const warning=/در دسترس نیست|متوقف|ناموفق|مشکل/.test(s),ok=/ذخیره شد|آخرین نسخه نصب است/.test(s);$('liveStatus').dataset.state=warning?'warn':ok?'ok':'idle';};
 window.jarvisMayRefresh=()=>!busy&&mode!=='listening'&&mode!=='speaking'&&!document.querySelector('.overlay.open')&&!$('command').value.trim();
+if(!native)$('updateMessage').textContent='نسخه منتشرشده وب — برای بررسی نسخه روی تلویزیون Refresh را بزن';
 if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 </script></body></html>
