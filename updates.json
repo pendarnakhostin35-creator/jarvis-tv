@@ -1,5 +1,6 @@
 {
   "latest_version": "0.9.3",
   "auto_reload": true,
-  "test_note": "agent-check-1"
+  "test_note": "agent-check-1",
+  "dev_latest_version": "0.9.5"
 }
