@@ -325,6 +325,22 @@ body #stage .overlay:not(#replyOverlay) button:focus-visible{outline:2px solid #
 @media(min-width:900px) and (min-height:600px){#devHub .d-wrap{width:min(100%,760px);padding-inline:28px}#devHub .d-head{margin-inline:-28px;padding-inline:28px}#devHub .d-nav-cells button{font-size:16px;min-height:58px}}
 @media(max-height:480px){#devHub .d-wrap,body #stage .overlay.open:not(#replyOverlay) .dial{max-height:96vh;max-height:96dvh}}
 </style>
+
+<style id="glassDrawerPolish">
+#devHub .d-sheet-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;direction:ltr}
+#devHub #dBack{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;height:44px;min-width:0;min-height:44px;padding:0 12px;border-radius:999px;font:600 13px/1.2 system-ui,sans-serif;white-space:nowrap;color:#d6edf5;background:#edf7ff13;border:1px solid #d8edff25}
+#devHub #dBack[hidden]{display:none!important}
+#devHub .d-heading{flex:1;min-width:0}
+#devHub .d-head h1{overflow-wrap:anywhere}
+#devHub .d-json-disclosure{margin:20px 0 12px;padding:0;background:rgba(6,15,25,.6);border:1px solid rgba(170,218,238,.33);border-radius:16px;overflow:hidden}
+#devHub .d-json-disclosure summary{padding:15px 14px;min-height:48px;color:#f0f8ff;font:650 15px/1.5 system-ui,sans-serif;background:rgba(190,227,244,.085);cursor:pointer}
+#devHub .d-json-disclosure summary::marker{color:#a8e6f3;font-size:1.05em}
+#devHub .d-json-disclosure summary:focus-visible{outline:2px solid #91d5e6;outline-offset:-3px}
+#devHub .d-json-disclosure[open] summary{border-bottom:1px solid rgba(170,218,238,.24)}
+#devHub .d-json-disclosure #dJson{display:block;width:calc(100% - 28px);margin:14px 14px 12px;min-height:150px;direction:ltr;text-align:left;line-height:1.65;letter-spacing:.015em;color:#e9f7ff;background:#0a121d;border:1px solid #94b4c94d;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+#devHub .d-json-disclosure #dImportText{margin:0 14px 14px;color:#edfaff;background:#aacde41c;border-color:#b5d8ee40}
+@media(max-width:380px){#devHub .d-sheet-actions{gap:5px}#devHub #dBack{padding-inline:9px;font-size:12px}}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -797,7 +813,7 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 </script>
 <main id="devHub" hidden aria-label="مرکز کنترل جارویس"><div class="d-wrap">
 <div class="sheet-handle" aria-hidden="true"></div>
-<header class="d-head"><div class="d-heading"><button id="dBack" aria-label="بازگشت به پنل‌ها" hidden>‹</button><div><h1 id="dSheetTitle">پنل‌ها</h1><span id="dVersion" class="d-tag"></span></div></div><button id="dClose" aria-label="بستن پنل‌ها">×</button></header>
+<header class="d-head"><div class="d-heading"><div><h1 id="dSheetTitle">پنل‌ها</h1><span id="dVersion" class="d-tag"></span></div></div><div class="d-sheet-actions"><button id="dBack" aria-label="بازگشت به پنل‌ها" dir="ltr" hidden>← پنل‌ها</button><button id="dClose" aria-label="بستن پنل‌ها">×</button></div></header>
 <nav id="dDrawerNav" aria-label="پنل‌ها">
 <div class="d-nav-group"><span class="d-nav-label">فرمان</span><div class="d-nav-cells"><button id="dCommand">فرمان / تایپ</button><button data-dpanel="dVoice">صدا</button><button id="dAgents">هوش مصنوعی‌ها</button><button data-dpanel="dHistory">تاریخچه فرمان</button></div></div>
 <div class="d-nav-group"><span class="d-nav-label">پروژه</span><div class="d-nav-cells"><button data-dpanel="dMemory">حافظه / JSON</button><button data-dpanel="dHardware">سخت‌افزار</button><button data-dpanel="dRoutines">روتین‌ها / چاپ</button><button data-dpanel="dAgentCenter">ایجنت‌ها</button></div></div>
@@ -808,7 +824,7 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <section class="d-card" id="dMemory"><h2>حافظه پروژه</h2><div class="d-grid"><div class="d-field"><label for="dProject">نام پروژه</label><input id="dProject" maxlength="120" placeholder="نام پروژه"></div><div class="d-field"><label for="dProgress">وضعیت پروژه</label><input id="dProgress" maxlength="500" placeholder="آخرین وضعیت واقعی"></div></div>
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
 <div class="d-grid"><div><label for="dParts">یادداشت قطعات و چاپ</label><textarea id="dParts" maxlength="16000" placeholder="قطعات، قیمت‌های واقعی و اندازه‌ها"></textarea></div><div><label for="dDecisions">تصمیم‌های قبلی</label><textarea id="dDecisions" maxlength="16000" placeholder="تصمیم‌های خودت"></textarea></div></div>
-<div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p></section>
+<div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details class="d-json-disclosure"><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p></section>
 <section class="d-card" id="dHardware"><h2>ماژول‌های ربات</h2><div id="dHardwareCards" class="d-grid"></div><details><summary>تنظیم اتصال تله‌متری</summary><label for="dTelemetryUrl">Endpoint خواندنی (HTTPS)</label><input id="dTelemetryUrl" type="url" placeholder="https://your-server.example/api/telemetry" autocomplete="off"><div class="d-actions"><button id="dTelemetryConnect">اتصال و بررسی</button><button id="dTelemetryDisconnect">قطع اتصال</button></div><p class="d-muted">فقط سرور مورد اعتماد با CORS و داده واقعی. هیچ کنترل سخت‌افزاری، شارژ یا ارسال فرمان انجام نمی‌شود. آدرس روی دستگاه ذخیره می‌شود. خروجی نمونه صرفاً قرارداد داده است.</p><details><summary>قرارداد تله‌متری</summary><pre style="white-space:pre-wrap;direction:ltr;font-size:12px">GET /api/telemetry
 { "schema": 1, "observedAt": ISO-8601,
   "modules": {
