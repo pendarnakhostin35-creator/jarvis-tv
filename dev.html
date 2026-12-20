@@ -388,6 +388,31 @@ body #stage #connectOverlay #brainConsent{width:18px;height:18px;accent-color:#9
 @media(min-width:760px){#devHub #dDrawerNav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#devHub .d-nav-group{padding:13px}#devHub .d-nav-group:last-child{grid-column:auto}#devHub .d-nav-group:last-child .d-nav-cells{grid-template-columns:1fr}#devHub .d-nav-cells button{font-size:15px;min-height:54px}body #stage #systemOverlay #systemMount{grid-template-columns:repeat(3,minmax(0,1fr))}body #stage #systemOverlay #systemMount #mic,body #stage #systemOverlay #systemMount #settings{grid-column:auto}}
 @media(max-width:360px){#devHub #dDrawerNav:not([hidden]){gap:8px}#devHub .d-nav-group{padding:10px 7px}#devHub .d-nav-cells button{padding-inline:7px;font-size:12px}}
 </style>
+
+<style id="transparentDevSheets">
+#homePanels[hidden]{display:none!important}
+#homeTitle{pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#homeControls #homeCommand{min-height:44px;min-width:44px;padding:4px 13px;background:rgba(9,24,34,.28);border:1px solid #9fd9e31f;border-radius:999px;clip-path:none;box-shadow:none;filter:none;color:#8eafb9;font:500 12px system-ui,sans-serif}
+#homeControls #homeCommand:focus-visible{outline:2px solid #b4e9f5}
+#devHub{background:rgba(3,8,15,.12)!important;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
+#devHub .d-wrap{background:linear-gradient(145deg,rgba(22,38,52,.46),rgba(10,18,28,.42));backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(178,231,249,.22);border-bottom:0;box-shadow:0 -15px 55px #0004,inset 0 1px 0 #b3eaff24}
+#devHub .d-head{background:rgba(10,18,28,.60);backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%);border-bottom-color:#d8edff18}
+#devHub .d-nav-group{background:linear-gradient(150deg,#c5e9ff12,#7bb8e807);border-color:#b8e8ff1f}
+#devHub .d-nav-cells button{background:rgba(135,193,225,.08);border-color:#c2eaff17;color:#f4faff}
+#devHub .d-nav-cells button:hover,#devHub .d-nav-cells button:focus-visible{background:rgba(178,227,250,.19)}
+#devHub #dVoice{background:#c2edff08;border-color:#c2eaff1b}
+#devHub #dBack,#devHub #dClose{background:rgba(209,237,255,.13);border-color:#c8eaff34;color:#f3faff}
+#devHub .d-nav-label,#devHub label{color:#d1e3ec}
+#devHub p,#devHub .d-muted{color:#cfdfeb}
+#devHub input:not([type=checkbox]),#devHub select,#devHub textarea{background:rgba(5,13,24,.78);border-color:#b5dbf044;color:#f0f8ff}
+#devHub .d-json-disclosure{background:rgba(6,14,24,.69);border-color:#b5dbf04a}
+#devHub .d-json-disclosure summary{color:#f3faff;background:#c3eaff13}
+#devHub .d-json-disclosure #dJson{background:rgba(4,12,22,.86);color:#f1f9ff}
+body #stage .overlay.open:not(#replyOverlay){background:rgba(3,8,15,.12)!important;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
+body #stage .overlay.open:not(#replyOverlay) .dial{background:linear-gradient(145deg,rgba(22,38,52,.46),rgba(10,18,28,.42));backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#b8e8ff38;box-shadow:0 -15px 55px #0004,inset 0 1px 0 #b3eaff24}
+body #stage .overlay:not(#replyOverlay) .dial input:not([type=checkbox]),body #stage .overlay:not(#replyOverlay) .dial select,body #stage .overlay:not(#replyOverlay) .dial textarea{background:rgba(5,13,24,.76);border-color:#b5dbf044;color:#f1f9ff}
+body #stage .overlay:not(#replyOverlay) .dial p,body #stage .overlay:not(#replyOverlay) .dial label{color:#cfdfeb}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -397,7 +422,7 @@ body #stage #connectOverlay #brainConsent{width:18px;height:18px;accent-color:#9
 <section class="hud sys-panel"><h2 class="label">SYSTEM TELEMETRY <small>ACTUAL</small></h2><div class="gauges"><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="cpuCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="cpu">--</strong><small>APP CPU</small></div><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="ramCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="ram">--</strong><small>SYSTEM RAM</small></div></div><div class="network-info"><span id="network">NETWORK: UNKNOWN</span><span id="netLight">●</span></div><svg class="spark" viewBox="0 0 234 24" preserveAspectRatio="none"><path d="M0 23H234" stroke="rgba(0,243,255,.2)"/><polyline id="sparkline" points=""/></svg></section>
 <section class="hud agent-panel"><h2 class="label">AGENT MATRIX <small>SELECT</small></h2><div class="agents" id="agentList"></div><p class="agent-footer" id="agentFooter">چهار پروفایل محلی؛ مغز آنلاین متصل نیست.</p></section>
 <section class="hud terminal"><h2 class="label">LIVE TERMINAL <small id="terminalTarget">JARVIS</small></h2><div class="log" id="log" role="log" aria-live="polite"></div><form class="compose" id="commandForm"><input id="command" placeholder="پیام یا فرمان..." maxlength="800" required><button type="submit">SEND</button></form></section>
-<div id="homeTitle"><h1>J.A.R.V.I.S</h1><p>PENDAR EDITION • V0.9.6</p></div><div id="homeControls"><button id="homePanels" aria-controls="devHub" aria-expanded="false">••• PANELS / پنل‌ها</button><p id="homeSignal" aria-live="polite">آماده دریافت فرمان</p></div><div class="avatar-view" aria-hidden="true"><canvas id="hudCanvas" width="640" height="448" aria-hidden="true"></canvas><div class="avatar-caption" id="avatarCaption">NEURAL PARTICLE CORE · STANDBY</div></div>
+<div id="homeTitle"><h1>J.A.R.V.I.S</h1><p>PENDAR EDITION • V0.9.6</p></div><div id="homeControls"><button id="homePanels" aria-controls="devHub" aria-expanded="false" hidden tabindex="-1">پنل‌ها</button><button id="homeCommand" aria-label="فرمان متنی" title="فرمان متنی">⌨ فرمان</button><p id="homeSignal" aria-live="polite">آماده دریافت فرمان</p></div><div class="avatar-view" aria-hidden="true"><canvas id="hudCanvas" width="640" height="448" aria-hidden="true"></canvas><div class="avatar-caption" id="avatarCaption">NEURAL PARTICLE CORE · STANDBY</div></div>
 <button id="coreTrigger" aria-label="فعال کردن جارویس و باز کردن فرمان‌ها" title="Activate JARVIS"></button><button id="wakeIndicator" hidden>● میکروفون فعال · توقف</button><div class="core-text"><div class="core-title" id="coreTitle">J.A.R.V.I.S</div><div class="core-state" id="coreState">● STANDBY</div><div class="core-detail" id="coreDetail">آماده فرمان‌های قطعی محلی</div></div>
 <div class="core-controls"><button id="mic">🎙 گوش دادن</button><button id="voice">صدا: روشن</button><button id="voiceLang">FA / فارسی</button></div>
 <footer class="footer"><span>PENDAR EDITION // LOCAL WORKSPACE</span><span id="notice" role="status">برای ساخت اسکریپت یا ذخیره ایده، فرمان وارد کنید.</span></footer>
@@ -1066,15 +1091,18 @@ function closeDrawer(){hub.dataset.open='false';hub.hidden=true;toggle.setAttrib
 function openDrawer(id='dHome'){endDirectSession();if(activePanel()?.id==='projectsOverlay'&&!wsCanLeave())return;document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();clearBrainReply();voiceStatus('');panels.forEach(p=>p.hidden=p.id!==id);e('dDrawerNav').hidden=id!=='dHome';e('dBack').hidden=id==='dHome';e('dSheetTitle').textContent=id==='dHome'?'پنل‌ها':(e(id)?.querySelector('h2')?.textContent||'پنل‌ها');hub.dataset.open='true';hub.hidden=false;hub.scrollTop=0;hub.querySelector('.d-wrap').scrollTop=0;toggle.setAttribute('aria-expanded','true');hub.querySelectorAll('[data-dpanel]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dpanel===id)));e('dClose').focus({preventScroll:true})}
 closeDrawer();panels.forEach(p=>p.hidden=true);
 toggle.onclick=()=>hub.hidden?openDrawer():closeDrawer();
-e('dClose').onclick=()=>{closeDrawer();toggle.focus({preventScroll:true})};
+e('dClose').onclick=()=>{closeDrawer();e('homeCommand').focus({preventScroll:true})};
 e('dBack').onclick=()=>openDrawer('dHome');
-hub.addEventListener('click',ev=>{if(ev.target===hub){closeDrawer();toggle.focus({preventScroll:true})}});
+hub.addEventListener('click',ev=>{if(ev.target===hub){closeDrawer();e('homeCommand').focus({preventScroll:true})}});
 hub.querySelectorAll('[data-dpanel]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.dpanel));
 const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id)};
 e('dCommand').onclick=()=>openLegacy('commandOverlay');e('dAgents').onclick=()=>openLegacy('agentOverlay');e('dSettings').onclick=()=>openLegacy('systemOverlay');e('dLegacy').onclick=()=>openLegacy('projectsOverlay');
 hub.querySelectorAll('[data-routine]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.routine==='test')openDrawer('dHardware');else if(b.dataset.routine==='work')openDrawer('dMemory')}));
 e('coreTrigger').onclick=()=>{closeDrawer();if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition)enterVoiceCore();else openLegacy('commandOverlay')};
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();toggle.focus({preventScroll:true})}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();e('homeCommand').focus({preventScroll:true})}else if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&ev.key.toLowerCase()==='p'&&!ev.repeat){ev.preventDefault();if(hub.hidden)openDrawer();else closeDrawer()}});
+let tapCount=0,lastTap=0;
+e('homeTitle').addEventListener('click',()=>{const now=performance.now();tapCount=now-lastTap<700?tapCount+1:1;lastTap=now;if(tapCount>=3){tapCount=0;if(hub.hidden)openDrawer();else closeDrawer()}});
+e('homeCommand').onclick=()=>{if(busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();openLegacy('commandOverlay');e('command').focus({preventScroll:true})};
 const updateSignal=()=>{const t=mode==='listening'?'در حال گوش دادن…':mode==='speaking'?'در حال پاسخ صوتی…':mode==='processing'?'در حال بررسی…':mode==='warning'?'اتصال در دسترس نیست':'آماده دریافت فرمان';if(e('homeSignal').textContent!==t)e('homeSignal').textContent=t};
 new MutationObserver(updateSignal).observe(document.body,{attributes:true,attributeFilter:['data-mode']});updateSignal();
 const key='jarvis-dev-command-log-v1';let history=[];
@@ -1083,15 +1111,35 @@ function historyRender(){const list=e('dHistoryList');list.replaceChildren();for
 function historySave(){try{localStorage.setItem(key,JSON.stringify(history));e('dHistoryStatus').textContent='روی دستگاه ذخیره شد.'}catch{e('dHistoryStatus').textContent='ذخیره ناموفق؛ فقط نشست جاری.'}}
 e('dClearHistory').onclick=()=>{if(confirm('تاریخچه فرمان‌های محلی پاک شود؟')){history=[];historySave();historyRender()}};historyRender();
 const oldSend=send;send=function(text){const command=String(text||'').trim().slice(0,1600);if(!command||busy||connecting)return;history.push(command);history=history.slice(-40);historySave();historyRender();return oldSend(command)};
+function panelIntent(text){
+ let q=normalize09(text).replace(/[\u200c\-–—_/]/g,' ').replace(/[،,:：]/g,' ').replace(/\s+/g,' ').trim();
+ q=q.replace(/^(?:لطفا|لطفاً)\s+/,'').replace(/\s+(?:لطفا|لطفاً)$/,'').trim();
+ if(/^(?:ببند|ببندش|بستن|همه رو ببند|همه را ببند|(?:همه )?پنل ها(?: را| رو)? ببند|(?:بستن|ببند) (?:همه )?پنل ها|close(?: all| panel| panels)?|standby)$/.test(q))return{close:true};
+ const key=q.replace(/^(?:باز کردن|باز کن|نشان دادن|نمایش|نمایش دادن|نشون بده|open|show)\s+/,'').replace(/\s+(?:(?:رو|را)\s+)?(?:باز کن|باز کردن|نشون بده|نشان بده|نمایش بده|open|show)$/,'').replace(/^(?:بخش|صفحه)\s+/,'').trim();
+ const aliases={
+  'پنل ها':'dHome','پنل':'dHome','منو':'dHome','panels':'dHome','panel':'dHome','menu':'dHome',
+  'حافظه':'dMemory','حافظه پروژه':'dMemory','حافظه json':'dMemory','json':'dMemory','ورود json':'dMemory','خروج json':'dMemory','memory':'dMemory',
+  'سخت افزار':'dHardware','سخت افزارها':'dHardware','سخت افزار ها':'dHardware','وضعیت سخت افزار':'dHardware','تله متری':'dHardware','وضعیت باتری':'dHardware','وضعیت esp32':'dHardware','hardware':'dHardware',
+  'روتین ها':'dRoutines','روتین ها چاپ':'dRoutines','روتین':'dRoutines','چک لیست چاپ':'dRoutines','چاپ':'dRoutines','routines':'dRoutines','printing':'dRoutines',
+  'ایجنت ها':'dAgentCenter','ایجنت':'dAgentCenter','تقسیم وظایف':'dAgentCenter','agents':'dAgentCenter','agent center':'dAgentCenter',
+  'آپدیت':'dUpdates','به روزرسانی':'dUpdates','به روز رسانی':'dUpdates','به روزرسانی آزمایشی':'dUpdates','updates':'dUpdates','update':'dUpdates',
+  'تاریخچه':'dHistory','تاریخچه فرمان':'dHistory','history':'dHistory','صدا':'dVoice','فرمان صوتی':'dVoice','voice':'dVoice',
+  'هوش مصنوعی ها':'agentOverlay','هوش مصنوعی':'agentOverlay','پروفایل ها':'agentOverlay','ai profiles':'agentOverlay',
+  'تنظیمات':'systemOverlay','تنظیمات سیستم':'systemOverlay','settings':'systemOverlay','system settings':'systemOverlay',
+  'فرمان':'commandOverlay','فرمان متنی':'commandOverlay','فرمان تایپ':'commandOverlay','تایپ':'commandOverlay','command':'commandOverlay','type':'commandOverlay',
+  'تنظیمات اتصال':'connectOverlay','connection settings':'connectOverlay'
+ };
+ const name=Object.hasOwn(aliases,key)?key:key.replace(/^پنل\s+/,'');
+ if(Object.hasOwn(aliases,name))return{panel:aliases[name]};
+ return null;
+}
 const oldLocal=local094;local094=function(text){
+ const intent=panelIntent(text);
+ if(intent?.close){closeDrawer();return oldLocal('ببند')}
+ if(intent?.panel){if(intent.panel.endsWith('Overlay'))openLegacy(intent.panel);else openDrawer(intent.panel);return{silent:true}}
  const q=normalize09(text).replace(/\s+/g,' ').trim();
- const open=/^(?:(?:پنل|بخش|صفحه)\s+)?(.+?)(?:\s+(?:رو |را )?(?:باز کن|نشون بده|نشان بده))?$/.exec(q);
- const names={'پنل ها':'dHome','پنل‌ها':'dHome','پنل':'dHome','حافظه':'dMemory','حافظه پروژه':'dMemory','json':'dMemory','ورود json':'dMemory','خروج json':'dMemory','سخت افزار':'dHardware','سخت افزارها':'dHardware','وضعیت سخت افزار':'dHardware','تله متری':'dHardware','وضعیت باتری':'dHardware','وضعیت esp32':'dHardware','روتین ها':'dRoutines','چک لیست چاپ':'dRoutines','چاپ':'dRoutines','ایجنت ها':'dAgentCenter','تقسیم وظایف':'dAgentCenter','آپدیت':'dUpdates','به روزرسانی':'dUpdates','تاریخچه':'dHistory','صدا':'dVoice','panels':'dHome','memory':'dMemory','hardware':'dHardware','routines':'dRoutines','agents':'dAgentCenter','updates':'dUpdates','history':'dHistory','voice':'dVoice'};
- const exact=q.replace(/-/g,' '),name=Object.hasOwn(names,exact)?exact:open?.[1]?.replace(/-/g,' ');if(Object.hasOwn(names,name)){openDrawer(names[name]);return{silent:true}}
- if(/^(هوش مصنوعی ها|هوش مصنوعی|پروفایل ها|ai profiles)( رو باز کن| را باز کن| باز کن)?$/.test(q)){openLegacy('agentOverlay');return{silent:true}}
  const modeName={'حالت کار':'work','حالت تست':'test','حالت شب':'night','work mode':'work','test mode':'test','night mode':'night'}[q];
  if(modeName){openDrawer('dRoutines');hub.querySelector('[data-routine="'+modeName+'"]').click();return{silent:true}}
- if(/^(ببند|بستن|ببندش|همه رو ببند|close|close panel|close all|standby)$/.test(q))closeDrawer();
  return oldLocal(text);
 };
 })();
