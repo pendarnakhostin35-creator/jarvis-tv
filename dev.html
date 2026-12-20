@@ -716,6 +716,15 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
 <div class="d-grid"><div><label for="dParts">یادداشت قطعات و چاپ</label><textarea id="dParts" maxlength="16000" placeholder="قطعات، قیمت‌های واقعی و اندازه‌ها"></textarea></div><div><label for="dDecisions">تصمیم‌های قبلی</label><textarea id="dDecisions" maxlength="16000" placeholder="تصمیم‌های خودت"></textarea></div></div>
 <div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p></section>
+<section class="d-card" id="dHardware"><h2>ماژول‌های ربات</h2><div id="dHardwareCards" class="d-grid"></div><details><summary>تنظیم اتصال تله‌متری</summary><label for="dTelemetryUrl">Endpoint خواندنی (HTTPS)</label><input id="dTelemetryUrl" type="url" placeholder="https://your-server.example/api/telemetry" autocomplete="off"><div class="d-actions"><button id="dTelemetryConnect">اتصال و بررسی</button><button id="dTelemetryDisconnect">قطع اتصال</button></div><p class="d-muted">فقط سرور مورد اعتماد با CORS و داده واقعی. هیچ کنترل سخت‌افزاری، شارژ یا ارسال فرمان انجام نمی‌شود. آدرس روی دستگاه ذخیره می‌شود. خروجی نمونه صرفاً قرارداد داده است.</p><details><summary>قرارداد تله‌متری</summary><pre style="white-space:pre-wrap;direction:ltr;font-size:12px">GET /api/telemetry
+{ "schema": 1, "observedAt": ISO-8601,
+  "modules": {
+    "esp32": { "connected": boolean },
+    "oled": { "connected": boolean },
+    "battery": { "connected": boolean, "percent": number },
+    "enclosure": { "connected": boolean }
+  }
+}</pre><p class="d-muted">در نبود اندازه‌گیری، فیلد مربوط را حذف کنید. وضعیت بدنه فقط در صورت گزارش واقعی حسگر یا سیستم قابل نمایش است.</p></details></details><p id="dTelemetryStatus" role="status"></p></section>
 <div id="dModules" class="d-grid"></div>
 </div></main>
 <script>
@@ -774,6 +783,40 @@ e('dVoiceLang').onclick=()=>{e('voiceLang').click();syncVoice()};
 new MutationObserver(syncVoice).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
 new MutationObserver(syncVoice).observe(e('notice'),{childList:true,characterData:true,subtree:true});
 e('voice').addEventListener('click',syncVoice);e('voiceLang').addEventListener('click',syncVoice);syncVoice();
+})();
+</script>
+<script>
+(() => {
+if(native||tvVoiceMode)return;
+const e=id=>document.getElementById(id), KEY='jarvis-dev-telemetry-url';
+const defs=[['esp32','ESP32-S3'],['oled','OLED'],['battery','Battery / TP4056'],['enclosure','KTS-1185']];
+const cards=new Map();
+for(const [key,label] of defs){const card=document.createElement('div');card.className='d-card';const h=document.createElement('strong');h.textContent=label;h.dir='ltr';const stat=document.createElement('p');stat.dir='ltr';card.append(h,stat);e('dHardwareCards').append(card);cards.set(key,stat)}
+function endpointValid(value){const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.hash||url.search)throw Error('url');return url.href}
+let address='',enabled=false,epoch=0,controller=null,lastObserved=0;
+try{e('dTelemetryUrl').value=localStorage.getItem(KEY)||''}catch{}
+function reset(label='Disconnected / No Telemetry'){for(const c of cards.values())c.textContent=label;lastObserved=0}
+function message(text){e('dTelemetryStatus').textContent=text}
+function render(data){
+ if(!data||data.schema!==1||!data.modules||typeof data.modules!=='object')throw Error('schema');
+ const time=typeof data.observedAt==='string'?Date.parse(data.observedAt):NaN;
+ if(!Number.isFinite(time)||time>Date.now()+10000||Date.now()-time>=120000)throw Error('stale');
+ for(const [key,stat] of cards){const m=Object.hasOwn(data.modules,key)?data.modules[key]:null;if(!m||typeof m.connected!=='boolean'){stat.textContent='No Telemetry';continue}stat.textContent=m.connected?'Connected':'Disconnected';if(key==='battery'&&m.connected&&typeof m.percent==='number'&&Number.isFinite(m.percent)&&m.percent>=0&&m.percent<=100)stat.textContent+=' · '+m.percent+'%'}
+ lastObserved=time;message('زمان گزارش سرور: '+new Date(time).toLocaleString()+' · داده دریافتی، نه تأیید مستقل سخت‌افزار.');
+}
+async function refresh(){
+ if(!enabled||controller||document.hidden)return;
+ if(!navigator.onLine){reset();message('اینترنت در دسترس نیست.');return}
+ const run=epoch,req=new AbortController();controller=req;const timeout=setTimeout(()=>req.abort(),7000);
+ try{const response=await fetch(address,{cache:'no-store',credentials:'omit',redirect:'error',signal:req.signal});if(!response.ok)throw Error('http');const raw=await response.text();if(raw.length>32000)throw Error('size');if(run===epoch&&enabled)render(JSON.parse(raw))}
+ catch{if(run===epoch&&enabled){reset();message('Disconnected / No Telemetry — داده معتبر و تازه دریافت نشد.')}}finally{clearTimeout(timeout);if(controller===req)controller=null}
+}
+e('dTelemetryConnect').onclick=()=>{try{const u=endpointValid(e('dTelemetryUrl').value.trim());if(!confirm('بررسی خواندنی داده‌ها از این آدرس انجام شود؟'))return;++epoch;controller?.abort();controller=null;address=u;enabled=true;try{localStorage.setItem(KEY,u)}catch{}reset();message('در حال بررسی…');refresh()}catch{message('آدرس HTTPS معتبر بدون کلید، query یا fragment وارد کن.')}};
+e('dTelemetryDisconnect').onclick=()=>{++epoch;enabled=false;controller?.abort();controller=null;address='';try{localStorage.removeItem(KEY)}catch{}e('dTelemetryUrl').value='';reset();message('Disconnected / No Telemetry')};
+setInterval(()=>{if(lastObserved&&Date.now()-lastObserved>=120000){reset();message('No Telemetry — آخرین داده منقضی شد.')}},5000);
+setInterval(refresh,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(lastObserved&&Date.now()-lastObserved>=120000)reset();refresh()}});
+window.addEventListener('offline',()=>{++epoch;controller?.abort();controller=null;reset();message('Disconnected / No Telemetry')});
+window.addEventListener('online',refresh);reset();message('Disconnected / No Telemetry — اتصال هنوز فعال نشده است.');
 })();
 </script>
 </body></html>
