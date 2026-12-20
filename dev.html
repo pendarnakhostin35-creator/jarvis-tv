@@ -6,6 +6,9 @@
 <meta name="jarvis-release" content="0.9.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
 <title>J.A.R.V.I.S V0.9.4 — Unified Zero-Clutter HUD</title>
 <style>
 :root{--cyan:#00f3ff;--amber:#ffaa00;--base:#000000;--accent:#00f3ff;--muted:rgba(0,243,255,.6);--line:rgba(0,243,255,.25);--dim:rgba(0,243,255,.055)}
@@ -708,6 +711,7 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <main id="devHub" hidden aria-label="مرکز کنترل جارویس"><div class="d-wrap">
 <header class="d-head"><div><h1>J.A.R.V.I.S</h1><span class="d-tag">PENDAR EDITION · DEV</span></div><span id="dVersion" class="d-tag"></span></header>
 <section class="d-card d-hero"><div class="d-orb" aria-hidden="true"></div><div><h2>مرکز فرمان</h2><p id="dRuntime">حالت محلی</p><div class="d-actions"><button id="dCommand" class="d-primary">فرمان / تایپ</button><button id="dSettings">تنظیمات</button><button id="dAgents">ایجنت‌ها</button></div></div></section>
+<section class="d-card" id="dVoice"><h2>فرمان صوتی</h2><div class="d-actions"><button id="dMic" class="d-primary" style="min-height:70px;flex:1;font-size:18px">🎙 شروع گفتار</button><button id="dMute" aria-pressed="false">بی‌صدا</button><button id="dVoiceLang">FA / فارسی</button></div><p id="dVoiceStatus" role="status"></p><p class="d-muted">تشخیص گفتار و صدای فارسی به پشتیبانی مرورگر و دستگاه وابسته است. برای تایپ از فرمان / تایپ استفاده کن.</p></section>
 <section class="d-card" id="dMemory"><h2>حافظه پروژه</h2><div class="d-grid"><div class="d-field"><label for="dProject">نام پروژه</label><input id="dProject" maxlength="120" placeholder="نام پروژه"></div><div class="d-field"><label for="dProgress">وضعیت پروژه</label><input id="dProgress" maxlength="500" placeholder="آخرین وضعیت واقعی"></div></div>
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
 <div class="d-grid"><div><label for="dParts">یادداشت قطعات و چاپ</label><textarea id="dParts" maxlength="16000" placeholder="قطعات، قیمت‌های واقعی و اندازه‌ها"></textarea></div><div><label for="dDecisions">تصمیم‌های قبلی</label><textarea id="dDecisions" maxlength="16000" placeholder="تصمیم‌های خودت"></textarea></div></div>
@@ -749,6 +753,27 @@ function sync(){hub.hidden=tvVoiceMode||!!activePanel()||directVoiceSession;el('
 new MutationObserver(sync).observe(el('stage'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class','data-mode','data-agent']});
 render();if(loadError)status('حافظه قبلی خوانده نشد؛ داده جدید با تأیید شما ذخیره می‌شود.');sync();
+})();
+</script>
+<script>
+(() => {
+if(native||tvVoiceMode)return;
+const e=id=>document.getElementById(id);
+const originalSpeak=speak,originalBeep=beep;
+speak=function(text,role,opts={}){
+ if(!voiceOn&&!tvVoiceMode)return;
+ if(tvVoiceMode)return originalSpeak(text,role,opts);
+ const short=v=>{const a=Array.from(String(v||''));if(a.length<=220)return a.join('');const chunk=a.slice(0,220).join('');const cut=chunk.lastIndexOf(' ');return (cut>150?chunk.slice(0,cut):chunk)+'…'};
+ return originalSpeak(short(text),role,{...opts,displayText:opts.displayText||text,english:opts.english?short(opts.english):undefined});
+};
+beep=function(kind){if(voiceOn||tvVoiceMode)return originalBeep(kind)};
+function syncVoice(){const supported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);e('dMic').textContent=mode==='listening'?'■ توقف گفتار':'🎙 شروع گفتار';e('dMute').setAttribute('aria-pressed',String(!voiceOn));e('dMute').textContent=voiceOn?'بی‌صدا':'فعال کردن صدا';e('dVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';const msg=mode==='listening'?'در حال گوش دادن…':mode==='processing'?'در حال پردازش…':mode==='speaking'?'در حال پاسخ صوتی…':!supported?'تشخیص صوتی در این مرورگر در دسترس نیست؛ تایپ کن.':e('notice').textContent;e('dVoiceStatus').textContent=msg}
+e('dMic').onclick=()=>{if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){syncVoice();enterCore();return}startListen();syncVoice()};
+e('dMute').onclick=()=>{e('voice').click();syncVoice()};
+e('dVoiceLang').onclick=()=>{e('voiceLang').click();syncVoice()};
+new MutationObserver(syncVoice).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+new MutationObserver(syncVoice).observe(e('notice'),{childList:true,characterData:true,subtree:true});
+e('voice').addEventListener('click',syncVoice);e('voiceLang').addEventListener('click',syncVoice);syncVoice();
 })();
 </script>
 </body></html>
