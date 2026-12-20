@@ -262,6 +262,7 @@ body[data-core-color=red] #hudCanvas{filter:hue-rotate(155deg)}
 #devHub *{box-sizing:border-box}#devHub .d-wrap{max-width:880px;margin:auto;display:grid;gap:14px}#devHub .d-head{display:flex;align-items:center;justify-content:space-between;gap:12px}#devHub h1{font:800 22px/1.2 system-ui;letter-spacing:.13em;margin:0;color:#e9fbff;direction:ltr}#devHub h2{font-size:17px;margin:0 0 10px}#devHub p{margin:5px 0;color:#9bb0c1}#devHub .d-card{border:1px solid #26394a;border-radius:20px;padding:17px;background:#0e1722}#devHub .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#devHub .d-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#devHub button{min-height:44px;padding:10px 13px;border:1px solid #34495e;border-radius:12px;background:#152637;color:#e9f6ff;font:inherit}#devHub button:focus-visible{outline:2px solid #00e5ff}#devHub .d-primary{background:#00cdda;color:#03141a;font-weight:750;border-color:#00cdda}#devHub input:not([type=checkbox]),#devHub textarea,#devHub select{width:100%;background:#080f18;color:#eaf5fc;border:1px solid #334659;border-radius:11px;padding:11px;font:16px/1.5 system-ui;min-width:0}#devHub textarea{min-height:82px;resize:vertical}#devHub label{display:block;margin:8px 0 4px;color:#bbd1df}#devHub .d-field{display:grid;gap:4px}#devHub .d-task{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #243747}#devHub .d-task span{flex:1;overflow-wrap:anywhere}#devHub .d-task input{width:20px;height:20px;accent-color:#00cdda}#devHub .d-tag{font:12px monospace;color:#7ce3e9;direction:ltr}#devHub .d-muted{font-size:13px;color:#a3b9c8}#devHub .d-status{min-height:1.6em;color:#86e1e7}#devHub .d-hero{display:flex;align-items:center;gap:18px}#devHub .d-orb{width:76px;height:76px;flex:none;border:1px solid #58f2f9;border-radius:50%;background:radial-gradient(circle,#ffe2a0 0%,#c47c13 8%,#073a4d 22%,#0b2030 55%,#01c7d9 66%,#041018 71%);box-shadow:0 0 24px #00d7e344,inset 0 0 16px #00e5ff55}#devHub .d-hero>div:last-child{flex:1;min-width:0}#devHub .d-json{font:13px/1.5 monospace;direction:ltr}
 @media(max-width:600px){#devHub{padding-inline:12px}#devHub .d-grid{grid-template-columns:1fr}#devHub .d-card{padding:14px}#devHub h1{font-size:20px}#devHub .d-head{align-items:flex-start}}
 </style>
+<style>#devHub[data-routine=night]{background:#030609;color:#a6b6c1}#devHub[data-routine=night] .d-card{background:#0a1018}#devHub #dModes button[aria-pressed=true]{border-color:#00cdda;color:#8cf7ff}#devHub #dPrintChecks label{display:flex;align-items:center;gap:10px;padding:7px 0}#devHub #dPrintChecks input{width:20px;height:20px;accent-color:#00cdda}</style>
 </head>
 <body>
 <div id="stage">
@@ -725,6 +726,10 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
     "enclosure": { "connected": boolean }
   }
 }</pre><p class="d-muted">در نبود اندازه‌گیری، فیلد مربوط را حذف کنید. وضعیت بدنه فقط در صورت گزارش واقعی حسگر یا سیستم قابل نمایش است.</p></details></details><p id="dTelemetryStatus" role="status"></p></section>
+<section class="d-card" id="dRoutines"><h2>روتین‌ها و برنامه چاپ</h2><div class="d-actions" id="dModes"><button data-routine="work">کار</button><button data-routine="test">تست</button><button data-routine="night">شب / بی‌صدا</button></div><p id="dRoutineStatus" role="status"></p>
+<div class="d-grid"><div><label for="dPrinterBudget">بودجه ELEGOO Neptune 3 Pro</label><input id="dPrinterBudget" inputmode="decimal" maxlength="100" placeholder="مبلغ و ارز موردنظر"></div><div><label for="dPlaBudget">بودجه PLA Matte مشکی</label><input id="dPlaBudget" inputmode="decimal" maxlength="100" placeholder="مبلغ و ارز موردنظر"></div></div>
+<label for="dReminderLabel">یادآور محلی</label><select id="dReminderLabel"><option value="printer">بودجه پرینتر</option><option value="pla">بودجه فیلامنت</option></select><label for="dReminderDate">تاریخ و ساعت یادآور</label><input type="datetime-local" id="dReminderDate"><div class="d-actions"><button id="dSetReminder">ثبت یادآور</button><button id="dCancelReminder">حذف یادآور</button></div><p id="dReminderStatus" role="status"></p><p class="d-muted">یادآور فقط هنگام باز بودن صفحه یا برگشت به آن نمایش داده می‌شود.</p>
+<h3>چک‌لیست برنامه‌ریزی چاپ</h3><div id="dPrintChecks"></div><button id="dResetChecks">پاک کردن تیک‌ها</button><p id="dRoutineSave" role="status"></p></section>
 <div id="dModules" class="d-grid"></div>
 </div></main>
 <script>
@@ -817,6 +822,27 @@ setInterval(()=>{if(lastObserved&&Date.now()-lastObserved>=120000){reset();messa
 setInterval(refresh,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(lastObserved&&Date.now()-lastObserved>=120000)reset();refresh()}});
 window.addEventListener('offline',()=>{++epoch;controller?.abort();controller=null;reset();message('Disconnected / No Telemetry')});
 window.addEventListener('online',refresh);reset();message('Disconnected / No Telemetry — اتصال هنوز فعال نشده است.');
+})();
+</script>
+<script>
+(() => {
+if(native||tvVoiceMode)return;
+const e=id=>document.getElementById(id),key='jarvis-dev-routines-v1';
+const items=['اندازه قطعات و طرح بدنه بررسی شد','فایل مدل سه‌بعدی بررسی شد','جنس و رنگ PLA ثبت شد','بودجه و موجودی قطعات بررسی شد','دسترسی به چاپگر و هماهنگی برای چاپ ایمن بررسی شد'];
+const defaults=()=>({mode:'work',printer:'',pla:'',reminder:null,checks:items.map(()=>false)});
+let state=defaults();
+try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v){if(['work','test','night'].includes(v.mode))state.mode=v.mode;for(const k of ['printer','pla'])if(typeof v[k]==='string')state[k]=v[k].slice(0,100);if(Array.isArray(v.checks))state.checks=items.map((_,i)=>v.checks[i]===true);if(v.reminder&&['printer','pla'].includes(v.reminder.type)&&Number.isFinite(v.reminder.at))state.reminder={type:v.reminder.type,at:v.reminder.at}}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));e('dRoutineSave').textContent='ذخیره شد.'}catch{e('dRoutineSave').textContent='ذخیره روی دستگاه ناموفق بود.'}}
+const labels={work:'حالت کار: حافظه و فرمان‌ها آماده‌اند.',test:'حالت تست: وضعیت تله‌متری و فرمان صوتی را بررسی کن.',night:'حالت شب: صدای برنامه خاموش و زمینه کم‌نور است.'};
+function modeApply(){e('devHub').dataset.routine=state.mode;for(const b of e('dModes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.routine===state.mode));e('dRoutineStatus').textContent=labels[state.mode];if(state.mode==='night'&&voiceOn)e('voice').click()}
+for(const b of e('dModes').querySelectorAll('button'))b.onclick=()=>{state.mode=b.dataset.routine;modeApply();save();if(state.mode==='test')e('dHardware').scrollIntoView({block:'start'});if(state.mode==='work')e('dMemory').scrollIntoView({block:'start'})};
+for(const [id,k] of [['dPrinterBudget','printer'],['dPlaBudget','pla']]){e(id).value=state[k];e(id).oninput=()=>{state[k]=e(id).value;save()}}
+function remind(){if(document.hidden)return;const r=state.reminder;if(!r){e('dReminderStatus').textContent='یادآوری ثبت نشده.';return}const label=r.type==='printer'?'بودجه پرینتر':'بودجه فیلامنت';e('dReminderStatus').textContent=(Date.now()>=r.at?'زمان یادآوری رسیده: ':'یادآور: ')+label+' · '+new Date(r.at).toLocaleString()}
+e('dSetReminder').onclick=()=>{const at=new Date(e('dReminderDate').value).getTime();if(!Number.isFinite(at)||at<=Date.now()){e('dReminderStatus').textContent='یک زمان آینده انتخاب کن.';return}state.reminder={type:e('dReminderLabel').value,at};save();remind()};
+e('dCancelReminder').onclick=()=>{state.reminder=null;save();remind()};
+function checks(){e('dPrintChecks').replaceChildren();items.forEach((title,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=state.checks[i];c.onchange=()=>{state.checks[i]=c.checked;save()};l.append(c,document.createTextNode(title));e('dPrintChecks').append(l)})}
+e('dResetChecks').onclick=()=>{state.checks=items.map(()=>false);save();checks()};modeApply();checks();remind();
+setInterval(remind,30000);document.addEventListener('visibilitychange',remind);
 })();
 </script>
 </body></html>
