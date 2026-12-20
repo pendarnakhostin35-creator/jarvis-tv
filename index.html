@@ -696,4 +696,120 @@ window.jarvisUpdateState=(s)=>{note(s);if(!String(s).includes('در حال بر�
 window.jarvisMayRefresh=()=>!busy&&mode!=='listening'&&mode!=='speaking'&&!document.querySelector('.overlay.open:not(#replyOverlay)')&&!$('command').value.trim();
 
 if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
-</script></body></html>
+
+</script>
+
+<!-- JARVIS Automatic Web Update System -->
+<script>
+(() => {
+    if (window.AndroidTV) return;
+
+    const currentVersion = document.querySelector(
+        'meta[name="jarvis-release"]'
+    ).content;
+
+    const base = new URL('./', location.href);
+    let checking = false;
+
+    function isNewer(latest, current) {
+        const valid = /^\d+\.\d+\.\d+$/;
+
+        if (!valid.test(latest) || !valid.test(current)) {
+            return false;
+        }
+
+        const a = latest.split('.').map(Number);
+        const b = current.split('.').map(Number);
+
+        for (let i = 0; i < 3; i++) {
+            if (a[i] !== b[i]) return a[i] > b[i];
+        }
+
+        return false;
+    }
+
+    function canUpdate() {
+        return !document.hidden &&
+            !document.querySelector('.overlay.open') &&
+            !document.querySelector('#wakeIndicator:not([hidden])') &&
+            window.jarvisMayRefresh?.() === true;
+    }
+
+    async function checkForUpdate() {
+        if (checking || !navigator.onLine || !canUpdate()) return;
+
+        checking = true;
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+
+        try {
+            const url = new URL('updates.json', base);
+            url.searchParams.set('t', Date.now());
+
+            const response = await fetch(url, {
+                cache: 'no-store',
+                signal: controller.signal
+            });
+
+            if (!response.ok) return;
+
+            const update = await response.json();
+
+            if (update.auto_reload !== true) return;
+            if (!isNewer(update.latest_version, currentVersion)) return;
+
+            const page = new URL('./', base);
+            page.searchParams.set('jarvis_ts', Date.now());
+
+            const next = await fetch(page, {
+                cache: 'no-store',
+                signal: controller.signal
+            });
+
+            if (!next.ok) return;
+
+            const html = await next.text();
+
+            const doc = new DOMParser().parseFromString(
+                html, 'text/html'
+            );
+
+            const version = doc.querySelector(
+                'meta[name="jarvis-release"]'
+            )?.content;
+
+            if (version !== update.latest_version) return;
+            if (!canUpdate()) return;
+
+            console.log(
+                'JARVIS UPDATE:',
+                currentVersion,
+                '→',
+                version
+            );
+
+            location.replace(page.href);
+
+        } catch (error) {
+            console.log('JARVIS: Update check unavailable');
+        } finally {
+            clearTimeout(timeout);
+            checking = false;
+        }
+    }
+
+    setInterval(checkForUpdate, 120000);
+
+    window.addEventListener('online', checkForUpdate);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkForUpdate();
+    });
+
+    checkForUpdate();
+})();
+</script>
+</body>
+</html>
+
