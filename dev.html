@@ -783,15 +783,17 @@ const ends=[{x:533,y:202},{x:466,y:274},{x:466,y:375},{x:536,y:456}];coreLinkSta
 c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x1,y1,x2,y2,x3,y3);c.lineWidth=active?2.3:1.15;c.strokeStyle=active?'rgba(0,243,255,.78)':'rgba(0,243,255,.49)';c.stroke();
 for(let j=0;j<3;j++){let u=(t*(active?.31:.20)+j/3+i*.12)%1,v=1-u,x=v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,y=v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3;c.fillStyle=active?'#c1fdff':'rgba(0,243,255,.78)';c.beginPath();c.arc(x,y,active?2.1:1.35,0,CTAU);c.fill()}
 c.fillStyle=active?'#b8ffff':'#00b8c4';c.beginPath();c.arc(x3,y3,active?3.2:2.1,0,CTAU);c.fill();coreCircle(c,x3,y3,active?6:4,'rgba(0,243,255,.35)',.8)})}
-let corePainted=false,previousLevel=-1;
+let corePainted=false,previousLevel=-1,signalPhase=0;
 function coreFrame(now){
- requestAnimationFrame(coreFrame);if(document.hidden||!coreCtx||now-coreLast<33)return;coreLast=now;
+ requestAnimationFrame(coreFrame);if(document.hidden||!coreCtx||now-coreLast<33)return;const elapsed=Math.min(50,Math.max(0,now-coreLast));coreLast=now;
  const level=(mode==='listening'||mode==='speaking')&&actualSignal?coreAudioLevel():0;
- // Only measured amplitude controls geometry; no clock-driven phase or residual animation.
- const power=level>.025?Math.min(1,level):0;
- if(corePainted&&Math.abs(power-previousLevel)<.006&&!(power===0&&previousLevel!==0))return;
- corePainted=true;previousLevel=power;energy=power;
- coreDrawSphere(coreReduced?0:power*.36,coreReduced?0:power);
+ // Integrate measured sound energy only. Silence freezes orientation; no idle animation.
+ const power=Number.isFinite(level)&&level>.025?Math.min(1,level):0;
+ if(power>0&&!coreReduced)signalPhase+=elapsed*.004*power;
+ const visiblePower=coreReduced?0:power;
+ if(corePainted&&visiblePower===0&&previousLevel===0)return;
+ corePainted=true;previousLevel=visiblePower;energy=power;
+ coreDrawSphere(coreReduced?0:signalPhase,visiblePower);
  const label=power>0?speechSource:mode==='speaking'&&spokenMode==='web'?'TTS · NO ACCESSIBLE AUDIO SIGNAL':'STANDBY';
  if($('avatarCaption').textContent!==label)$('avatarCaption').textContent=label;
 }
@@ -986,7 +988,7 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <section class="d-card" id="dMemory"><h2>حافظه پروژه</h2><div class="d-grid"><div class="d-field"><label for="dProject">نام پروژه</label><input id="dProject" maxlength="120" placeholder="نام پروژه"></div><div class="d-field"><label for="dProgress">وضعیت پروژه</label><input id="dProgress" maxlength="500" placeholder="آخرین وضعیت واقعی"></div></div>
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
 <div class="d-grid"><div><label for="dParts">یادداشت قطعات و چاپ</label><textarea id="dParts" maxlength="16000" placeholder="قطعات، قیمت‌های واقعی و اندازه‌ها"></textarea></div><div><label for="dDecisions">تصمیم‌های قبلی</label><textarea id="dDecisions" maxlength="16000" placeholder="تصمیم‌های خودت"></textarea></div></div>
-<div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details class="d-json-disclosure"><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p></section>
+<div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details class="d-json-disclosure"><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p><p class="d-muted">فرمان‌های محلی: «یادداشت پروژه: …»، «کار اضافه کن: …»، «وضعیت پروژه چیه؟»، «کارهای باقی مانده»، «یادداشت های پروژه».</p></section>
 <section class="d-card" id="dHardware"><h2>ماژول‌های ربات</h2><div id="dHardwareCards" class="d-grid"></div><details><summary>تنظیم اتصال تله‌متری</summary><label for="dTelemetryUrl">Endpoint خواندنی (HTTPS)</label><input id="dTelemetryUrl" type="url" placeholder="https://your-server.example/api/telemetry" autocomplete="off"><div class="d-actions"><button id="dTelemetryConnect">اتصال و بررسی</button><button id="dTelemetryDisconnect">قطع اتصال</button></div><p class="d-muted">فقط سرور مورد اعتماد با CORS و داده واقعی. هیچ کنترل سخت‌افزاری، شارژ یا ارسال فرمان انجام نمی‌شود. آدرس روی دستگاه ذخیره می‌شود. خروجی نمونه صرفاً قرارداد داده است.</p><details><summary>قرارداد تله‌متری</summary><pre style="white-space:pre-wrap;direction:ltr;font-size:12px">GET /api/telemetry
 { "schema": 1, "observedAt": ISO-8601,
   "modules": {
@@ -1003,7 +1005,7 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <section class="d-card" id="dAgentCenter"><h2>تقسیم وظایف ایجنت‌ها</h2><p class="d-muted">تابلوی محلی برای پیگیری کارها؛ ارسال خودکار به ایجنت خارجی یا اجرای واقعی وظیفه در پس‌زمینه انجام نمی‌شود.</p>
 <label for="dAgentRole">مسئول</label><select id="dAgentRole"><option value="code">کد</option><option value="test">تست</option><option value="report">گزارش</option></select><label for="dAgentTask">وظیفه</label><input id="dAgentTask" maxlength="240" placeholder="شرح وظیفه واقعی"><button id="dAgentAdd">ثبت وظیفه</button><div id="dAgentList"></div><p id="dAgentStatus" role="status"></p></section>
 <section class="d-card" id="dUpdates"><h2>به‌روزرسانی آزمایشی</h2><p id="dUpdateStatus" role="status">در انتظار بررسی…</p><p id="dUpdateChecked"></p><button id="dUpdateNow">بررسی نسخه</button><p class="d-muted">هر ۱۲۰ ثانیه و هنگام بازگشت به صفحه. دانلود نسخه جدید فقط پس از تأیید شماره نسخه و در صورت نبود کار فعال انجام می‌شود.</p></section>
-<section class="d-card" id="dHistory"><h2>فرمان‌های اخیر</h2><p class="d-muted">متن فرمان‌ها فقط روی همین دستگاه ذخیره می‌شود؛ می‌توانی آن را پاک کنی.</p><ul id="dHistoryList"></ul><button id="dClearHistory">پاک کردن تاریخچه فرمان</button><p id="dHistoryStatus" role="status"></p></section>
+<section class="d-card" id="dHistory"><h2>فرمان‌های اخیر</h2><p class="d-muted">متن فرمان‌ها فقط روی همین دستگاه ذخیره می‌شود؛ می‌توانی آن را پاک کنی.</p><ul id="dHistoryList"></ul><button id="dClearHistory">پاک کردن تاریخچه فرمان</button><p id="dHistoryStatus" role="status"></p><label><input type="checkbox" id="dSaveReplies"> ذخیره پاسخ‌های مکالمه روی همین دستگاه (اختیاری)</label><p class="d-muted">این آرشیو خودکار به سرور ارسال نمی‌شود؛ اطلاعات خصوصی وارد نکن.</p><ul id="dReplyArchive"></ul><button id="dClearReplies">پاک کردن پاسخ‌های ذخیره‌شده</button><p id="dReplyArchiveStatus" role="status"></p></section>
 </div></main>
 <script>
 (() => {
@@ -1023,7 +1025,7 @@ function validate(raw){
 let state=blank(),loadError=false;
 try{const raw=localStorage.getItem(KEY);if(raw)state=validate(JSON.parse(raw))}catch{loadError=true}
 function status(v){el('dMemoryStatus').textContent=v}
-function persist(next=state){const value={...next,updatedAt:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(value));state=value;status('روی این دستگاه ذخیره شد.');return true}catch{status('ذخیره ناموفق؛ پیش از خروج JSON را کپی کنید.');return false}}
+function persist(next=state){const value={...next,updatedAt:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(value));state=value;loadError=false;status('روی این دستگاه ذخیره شد.');return true}catch{status('ذخیره ناموفق؛ پیش از خروج JSON را کپی کنید.');return false}}
 const fields={dProject:'project',dProgress:'progress',dParts:'parts',dDecisions:'decisions'};
 function renderTasks(){const list=el('dTasks');list.replaceChildren();for(const t of state.tasks){const row=document.createElement('div');row.className='d-task';const check=document.createElement('input');check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label',t.title);check.onchange=()=>{t.done=check.checked;persist()};const title=document.createElement('span');title.textContent=t.title;const remove=document.createElement('button');remove.textContent='حذف';remove.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);persist();renderTasks()};row.append(check,title,remove);list.append(row)}}
 function render(){for(const [id,k] of Object.entries(fields))el(id).value=state[k];renderTasks()}
@@ -1040,6 +1042,39 @@ function sync(){hub.hidden=hub.dataset.open!=='true'||!!activePanel()||directVoi
 new MutationObserver(sync).observe(el('stage'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class','data-mode','data-agent']});
 render();if(loadError)status('حافظه قبلی خوانده نشد؛ داده جدید با تأیید شما ذخیره می‌شود.');sync();
+// Local project commands read and modify the same persisted state as the memory sheet.
+const projectLocal=local094;
+local094=function(text){
+ const raw=String(text||'').trim().replace(/^(?:hey\s+)?(?:jarvis|جارویس)[،,:：\s]+/i,'');
+ const result=(fa,en)=>({fa,en});
+ const q=normalize09(raw);
+ const match=raw.match(/^(?:یادداشت پروژه|یادداشت کن(?: که)?|ادداشت کن|remember project note|project note)(?:\s*[:：،]\s*|\s+)(.+)$/is);
+ const task=raw.match(/^(?:کار اضافه کن|کار جدید|add task)(?:\s*[:：،]\s*|\s+)(.+)$/is);
+ if(match||task){
+  if(loadError)return result('حافظه قبلی خوانده نشده؛ اول حافظه پروژه را بررسی کن.','Existing project memory needs review before writing.');
+  const value=(match||task)[1].trim();
+  if(!value||value.length>(task?240:2000))return result('متن کوتاه‌تری وارد کن.','Please enter a shorter note or task.');
+  if(task&&state.tasks.length>=150)return result('فهرست کارها پر است.','The task list is full.');
+  const next=task?{...state,tasks:[...state.tasks,{id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),title:value,done:false}]}:{...state,parts:[state.parts,value].filter(Boolean).join('\n')};
+  if(next.parts.length>16000)return result('فضای یادداشت‌ها پر است.','The notes are full.');
+  if(!persist(next))return result('ذخیره انجام نشد.','Saving failed.');
+  render();return task?result('کار به فهرست پروژه اضافه شد.','Task saved to project.'):result('یادداشت در حافظه پروژه ذخیره شد.','Project note saved.');
+ }
+ if(/^(?:وضعیت پروژه(?: چیه| چیست| چطوره)?|project status)$/.test(q)){
+  const value=[state.project,state.progress].filter(Boolean).join(' — ');
+  return value?result(value,value):result('هنوز وضعیت پروژه‌ای ثبت نشده.','No project status is saved.');
+ }
+ if(/^(?:کارهای باقی مانده|کارهای مانده|کارهای پروژه|remaining tasks|project tasks)$/.test(q)){
+  const tasks=state.tasks.filter(t=>!t.done);
+  const summary=tasks.slice(0,5).map(t=>t.title).join('؛ ')+(tasks.length>5?' …':'');
+  return tasks.length?result(tasks.length+' کار باقی مانده: '+summary,tasks.length+' remaining tasks: '+summary):result('کار باقی‌مانده‌ای ثبت نشده.','No remaining tasks saved.');
+ }
+ if(/^(?:یادداشت های پروژه|یادداشت پروژه|project notes)$/.test(q)){
+  const value=state.parts.trim();return value?result(value.slice(0,1200),value.slice(0,1200)):result('هنوز یادداشتی ثبت نشده.','No project notes saved.');
+ }
+ if(/^(?:تست صدا|آزمایش صدا|voice test|test voice)$/.test(q))return result('آزمایش صدای جارویس. اگر این پیام را می‌شنوی، خروجی صوتی کار می‌کند.','JARVIS voice test. If you can hear this, audio output is working.');
+ return projectLocal(text);
+};
 })();
 </script>
 <script>
@@ -1210,6 +1245,17 @@ try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(v))hist
 function historyRender(){const list=e('dHistoryList');list.replaceChildren();for(const text of history.slice().reverse()){const li=document.createElement('li');li.textContent=text;list.append(li)}}
 function historySave(){try{localStorage.setItem(key,JSON.stringify(history));e('dHistoryStatus').textContent='روی دستگاه ذخیره شد.'}catch{e('dHistoryStatus').textContent='ذخیره ناموفق؛ فقط نشست جاری.'}}
 e('dClearHistory').onclick=()=>{if(confirm('تاریخچه فرمان‌های محلی پاک شود؟')){history=[];historySave();historyRender()}};historyRender();
+const replyKey='jarvis-dev-reply-archive-v1',replyPref='jarvis-dev-reply-archive-enabled';
+let savedReplies=[],saveReplies=false;
+try{saveReplies=localStorage.getItem(replyPref)==='true';const raw=JSON.parse(localStorage.getItem(replyKey)||'[]');if(Array.isArray(raw))savedReplies=raw.filter(x=>x&&typeof x.question==='string'&&typeof x.answer==='string'&&typeof x.online==='boolean').slice(-24)}catch{}
+e('dSaveReplies').checked=saveReplies;
+function repliesRender(){e('dReplyArchive').replaceChildren();for(const item of savedReplies.slice().reverse()){const li=document.createElement('li'),q=document.createElement('strong'),a=document.createElement('p');q.textContent=item.question;a.textContent=(item.online?'AI · ':'LOCAL · ')+item.answer;li.append(q,a);e('dReplyArchive').append(li)}}
+function repliesPersist(){try{localStorage.setItem(replyKey,JSON.stringify(savedReplies));e('dReplyArchiveStatus').textContent='روی همین دستگاه ذخیره شد.';return true}catch{e('dReplyArchiveStatus').textContent='ذخیره ناموفق بود.';return false}}
+e('dSaveReplies').onchange=()=>{saveReplies=e('dSaveReplies').checked;try{localStorage.setItem(replyPref,String(saveReplies));e('dReplyArchiveStatus').textContent=saveReplies?'ذخیره پاسخ‌ها فعال شد.':'ذخیره پاسخ جدید متوقف شد.'}catch{e('dReplyArchiveStatus').textContent='ذخیره تنظیم ناموفق بود.'}};
+e('dClearReplies').onclick=()=>{if(confirm('پاسخ‌های ذخیره‌شده روی همین دستگاه پاک شوند؟')){savedReplies=[];repliesPersist();repliesRender()}};
+repliesRender();
+const originalAnswer=answer094;
+answer094=function(t,fa,en,online=false){const result=originalAnswer(t,fa,en,online);if(saveReplies){const language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();const answer=language==='en-US'&&en?en:fa;savedReplies.push({question:String(t).slice(0,1600),answer:String(answer).slice(0,5000),online:!!online});savedReplies=savedReplies.slice(-24);repliesPersist();repliesRender()}return result};
 const oldSend=send;send=function(text){const command=String(text||'').trim().slice(0,1600);if(!command||busy||connecting)return;history.push(command);history=history.slice(-40);historySave();historyRender();return oldSend(command)};
 function panelIntent(text){
  let q=normalize09(text).replace(/[\u200c\-–—_/]/g,' ').replace(/[،,:：]/g,' ').replace(/\s+/g,' ').trim();
