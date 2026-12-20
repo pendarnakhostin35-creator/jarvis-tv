@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="jarvis-wrapper" content="4">
-<meta name="jarvis-release" content="0.9.4">
+<meta name="jarvis-release" content="0.9.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
-<title>J.A.R.V.I.S V0.9.4 — Unified Zero-Clutter HUD</title>
+<title>J.A.R.V.I.S V0.9.5 — Unified Zero-Clutter HUD</title>
 <style>
 :root{--cyan:#00f3ff;--amber:#ffaa00;--base:#000000;--accent:#00f3ff;--muted:rgba(0,243,255,.6);--line:rgba(0,243,255,.25);--dim:rgba(0,243,255,.055)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--base);color:var(--cyan);font-family:system-ui,-apple-system,sans-serif;color-scheme:dark}
@@ -237,13 +237,13 @@ body[data-agent=ChatGPT] #hudCanvas{filter:hue-rotate(-38deg)}body[data-agent=Cl
  body.phone #coreTrigger{width:78vw;height:78vw;max-width:490px;max-height:490px}
  .phone .overlay{padding:12px;position:fixed;inset:0}.phone .demand{width:100%;max-height:87dvh;padding:17px}.phone .panelhead h2{font-size:20px}.phone .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.phone .quick-grid button{font-size:13px;padding:7px}.phone .demand .agents{grid-template-columns:1fr 1fr}.phone #replyOverlay{padding:12px 12px max(18px,env(safe-area-inset-bottom))}.phone #replyOverlay .dial{width:100%}.phone #replyText{font-size:15px}.phone .weather-grid{grid-template-columns:1fr 1fr}.phone .weather-tile{padding:10px}
 }
-/* V0.9.4 — television voice-only mode; no interactive overlay. */
+/* V0.9.5 — television voice-only mode; no interactive overlay. */
 body.tv-voice-only .overlay,body.tv-voice-only #wakeIndicator,body.direct-voice .overlay{display:none!important}
 body.tv-voice-only #coreTrigger:focus-visible{outline:none!important}
 #voiceStatus{position:absolute;z-index:15;left:50%;bottom:5%;transform:translateX(-50%);width:max-content;max-width:85%;padding:0 12px;color:#b9f7ff;text-align:center;font:500 18px/1.5 system-ui,sans-serif;text-shadow:0 0 12px #000;pointer-events:none;overflow-wrap:anywhere;white-space:normal}
 #voiceStatus[hidden]{display:none!important}
 @media(orientation:portrait){#voiceStatus{bottom:max(6%,env(safe-area-inset-bottom));font-size:14px}}
-/* V0.9.4 — passive TV response layer, never an interactive dialog. */
+/* V0.9.5 — passive TV response layer, never an interactive dialog. */
 #brainState,#brainReply{display:none;pointer-events:none}
 body.tv-voice-only #brainState:not([hidden]){display:block;position:absolute;z-index:14;left:50%;top:77%;transform:translateX(-50%);color:#b8faff;font:600 17px/1.3 monospace;letter-spacing:.24em;text-shadow:0 0 12px #00bcd4;background:#000a;border-radius:10px;padding:7px 12px}
 body.tv-voice-only #brainReply:not([hidden]){display:block;position:absolute;z-index:16;left:50%;bottom:8%;transform:translateX(-50%);width:80%;max-width:720px;padding:16px 22px;border:1px solid #b5eaff33;border-radius:18px;background:#0a111be8;color:#effbff;font:500 23px/1.6 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;white-space:pre-line}
@@ -267,7 +267,7 @@ body[data-core-color=red] #hudCanvas{filter:hue-rotate(155deg)}
 <body>
 <div id="stage">
 <canvas id="energyLinks" width="1280" height="720" aria-hidden="true"></canvas>
-<header class="header"><div class="brand">J.A.R.V.I.S<small>HOLOGRAPHIC INTERFACE / V0.9.4 LIVE</small></div><div class="header-actions"><span id="apiLabel" class="api-label">LOCAL MODE</span><button id="refreshButton" title="بررسی نسخه جدید">⟳ Refresh</button><button id="updateSource">آپدیت</button><button id="projectsButton">پروژه‌ها</button><button id="settings">تنظیمات اتصال</button><button id="exit">خروج</button></div></header>
+<header class="header"><div class="brand">J.A.R.V.I.S<small>HOLOGRAPHIC INTERFACE / V0.9.5 LIVE</small></div><div class="header-actions"><span id="apiLabel" class="api-label">LOCAL MODE</span><button id="refreshButton" title="بررسی نسخه جدید">⟳ Refresh</button><button id="updateSource">آپدیت</button><button id="projectsButton">پروژه‌ها</button><button id="settings">تنظیمات اتصال</button><button id="exit">خروج</button></div></header>
 <section class="hud time-panel"><h2 class="label">LOCAL TIME <small>TV CLOCK</small></h2><div class="clock" id="clock">--:--:--</div><div class="date" id="date">—</div><div class="weather"><div class="temp" id="temp">--°</div><div class="weather-desc" id="weatherDesc">آب‌وهوا در دسترس نیست<small>VANCOUVER · OPEN-METEO</small></div></div></section>
 <section class="hud sys-panel"><h2 class="label">SYSTEM TELEMETRY <small>ACTUAL</small></h2><div class="gauges"><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="cpuCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="cpu">--</strong><small>APP CPU</small></div><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="ramCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="ram">--</strong><small>SYSTEM RAM</small></div></div><div class="network-info"><span id="network">NETWORK: UNKNOWN</span><span id="netLight">●</span></div><svg class="spark" viewBox="0 0 234 24" preserveAspectRatio="none"><path d="M0 23H234" stroke="rgba(0,243,255,.2)"/><polyline id="sparkline" points=""/></svg></section>
 <section class="hud agent-panel"><h2 class="label">AGENT MATRIX <small>SELECT</small></h2><div class="agents" id="agentList"></div><p class="agent-footer" id="agentFooter">چهار پروفایل محلی؛ مغز آنلاین متصل نیست.</p></section>
@@ -289,7 +289,7 @@ body[data-core-color=red] #hudCanvas{filter:hue-rotate(155deg)}
 </div></div>
 <div class="overlay" id="commandOverlay" role="dialog" aria-modal="true" aria-labelledby="commandHeading"><div class="dial demand"><div class="panelhead"><h2 id="commandHeading">فرمان جارویس</h2><button data-close="commandOverlay">✕</button></div><div id="commandMount"></div><div class="quick-grid"><button id="qMic">🎙 گوش دادن</button><button id="qWeather">آب‌وهوا</button><button id="qAgents">ایجنت‌ها</button><button id="qProjects">پروژه‌ها</button><button id="qMusic">موسیقی</button><button id="qMissions">ماموریت‌ها</button><button id="qCamera">دوربین</button><button id="qSystem">تنظیمات سیستم</button><button id="qHelp">راهنما</button></div><p id="commandHint" role="status">فرمان را بگویید یا با کیبورد گوشی تایپ کنید.</p></div></div>
 <div class="overlay" id="agentOverlay" role="dialog" aria-modal="true" aria-labelledby="agentsHeading"><div class="dial demand"><div class="panelhead"><h2 id="agentsHeading">Agent Matrix</h2><button data-close="agentOverlay">✕</button></div><div id="agentMount"></div><p>انتخاب شخصیت و رنگ هسته؛ چهار پروفایل از یک مغز آنلاین استفاده می‌کنند.</p></div></div>
-<div class="overlay" id="systemOverlay" role="dialog" aria-modal="true" aria-labelledby="systemHeading"><div class="dial demand"><div class="panelhead"><h2 id="systemHeading">تنظیمات سیستم</h2><button data-close="systemOverlay">✕</button></div><p>JARVIS V0.9.4 · <span id="systemMode">LOCAL MODE</span></p><div id="systemMount" class="quick-grid"></div><p id="systemMetrics"></p><hr class="voice-divider"><h2 class="voice-heading">صدا و زبان</h2>
+<div class="overlay" id="systemOverlay" role="dialog" aria-modal="true" aria-labelledby="systemHeading"><div class="dial demand"><div class="panelhead"><h2 id="systemHeading">تنظیمات سیستم</h2><button data-close="systemOverlay">✕</button></div><p>JARVIS V0.9.5 · <span id="systemMode">LOCAL MODE</span></p><div id="systemMount" class="quick-grid"></div><p id="systemMetrics"></p><hr class="voice-divider"><h2 class="voice-heading">صدا و زبان</h2>
 <label for="voiceStyle">سبک صدا</label><select id="voiceStyle"><option value="deep">صدای بم (مردانه در صورت وجود)</option><option value="standard">صدای استاندارد</option></select>
 <label for="speechLanguage">زبان پاسخ صوتی</label><select id="speechLanguage"><option value="auto">همان زبان فرمان</option><option value="fa">فارسی</option><option value="en">English</option></select>
 <label for="voiceChoice">صدای موجود روی دستگاه</label><select id="voiceChoice"><option value="">انتخاب خودکار</option></select>
@@ -401,7 +401,7 @@ async function send(t){t=String(t||'').trim().slice(0,1600);if(!t||busy||connect
  busy=true;const r=ROLE[selected],language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();setMode('processing');try{const body={message:t,agent:r.id,history:brainHistory.slice(-8),systemPrompt:r.systemPrompt,language};const d=await bounded(bridgeRequest('POST',endpoint+'/api/chat',sessionToken,body),12000);if(!d||d.safe!==true||typeof d.text!=='string'||!d.text.trim())throw Error('Invalid safe response');const reply=d.text.trim().slice(0,5000);rememberExchange(t,reply);answer094(t,reply,null,true)}catch{resetBrain();offline094()}finally{busy=false}
 }
 $('commandForm').onsubmit=e=>{e.preventDefault();send($('command').value)};
-// V0.9.4 — supported speech routes only; no undocumented streaming URL or key.
+// V0.9.5 — supported speech routes only; no undocumented streaming URL or key.
 let voiceStyle='deep',speechLanguage='auto',chosenVoice='',englishFallback=false,speechJob=null,speechWatch=0;
 try{voiceStyle=localStorage.getItem('jarvis-voice-style')==='standard'?'standard':'deep';const pref=localStorage.getItem('jarvis-speech-language');speechLanguage=['auto','fa','en'].includes(pref)?pref:'auto';chosenVoice=localStorage.getItem('jarvis-voice-choice')||'';englishFallback=false}catch{}
 function saveVoicePrefs(){try{localStorage.setItem('jarvis-voice-style',voiceStyle);localStorage.setItem('jarvis-speech-language',speechLanguage);localStorage.setItem('jarvis-voice-choice',chosenVoice);localStorage.setItem('jarvis-english-fallback',String(englishFallback))}catch{}}
@@ -730,7 +730,9 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <div class="d-grid"><div><label for="dPrinterBudget">بودجه ELEGOO Neptune 3 Pro</label><input id="dPrinterBudget" inputmode="decimal" maxlength="100" placeholder="مبلغ و ارز موردنظر"></div><div><label for="dPlaBudget">بودجه PLA Matte مشکی</label><input id="dPlaBudget" inputmode="decimal" maxlength="100" placeholder="مبلغ و ارز موردنظر"></div></div>
 <label for="dReminderLabel">یادآور محلی</label><select id="dReminderLabel"><option value="printer">بودجه پرینتر</option><option value="pla">بودجه فیلامنت</option></select><label for="dReminderDate">تاریخ و ساعت یادآور</label><input type="datetime-local" id="dReminderDate"><div class="d-actions"><button id="dSetReminder">ثبت یادآور</button><button id="dCancelReminder">حذف یادآور</button></div><p id="dReminderStatus" role="status"></p><p class="d-muted">یادآور فقط هنگام باز بودن صفحه یا برگشت به آن نمایش داده می‌شود.</p>
 <h3>چک‌لیست برنامه‌ریزی چاپ</h3><div id="dPrintChecks"></div><button id="dResetChecks">پاک کردن تیک‌ها</button><p id="dRoutineSave" role="status"></p></section>
-<div id="dModules" class="d-grid"></div>
+<section class="d-card" id="dAgentCenter"><h2>تقسیم وظایف ایجنت‌ها</h2><p class="d-muted">تابلوی محلی برای پیگیری کارها؛ ارسال خودکار به ایجنت خارجی یا اجرای واقعی وظیفه در پس‌زمینه انجام نمی‌شود.</p>
+<label for="dAgentRole">مسئول</label><select id="dAgentRole"><option value="code">کد</option><option value="test">تست</option><option value="report">گزارش</option></select><label for="dAgentTask">وظیفه</label><input id="dAgentTask" maxlength="240" placeholder="شرح وظیفه واقعی"><button id="dAgentAdd">ثبت وظیفه</button><div id="dAgentList"></div><p id="dAgentStatus" role="status"></p></section>
+<section class="d-card" id="dUpdates"><h2>به‌روزرسانی آزمایشی</h2><p id="dUpdateStatus" role="status">در انتظار بررسی…</p><p id="dUpdateChecked"></p><button id="dUpdateNow">بررسی نسخه</button><p class="d-muted">هر ۱۲۰ ثانیه و هنگام بازگشت به صفحه. دانلود نسخه جدید فقط پس از تأیید شماره نسخه و در صورت نبود کار فعال انجام می‌شود.</p></section>
 </div></main>
 <script>
 (() => {
@@ -758,7 +760,7 @@ for(const [id,k] of Object.entries(fields))el(id).addEventListener('input',()=>{
 el('dAddTask').onclick=()=>{const title=el('dNewTask').value.trim();if(!title||state.tasks.length>=150)return;state.tasks.push({id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),title,done:false});persist();el('dNewTask').value='';renderTasks()};
 function exportText(){const text=JSON.stringify(state,null,2);el('dJson').value=text;el('dJson').closest('details').open=true;return text}
 el('dExport').onclick=()=>{const data=exportText(),url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='jarvis-project.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status('خروجی آماده است؛ فایل یا متن JSON را نگه دارید.')};
-function importText(text){try{if(text.length>150000)throw Error('size');const value=validate(JSON.parse(text));if(!confirm('حافظه پروژه فعلی با نسخه واردشده جایگزین شود؟'))return;if(persist(value))render()}catch{status('JSON معتبر نیست؛ حافظه موجود عوض نشد.')}}
+function importText(text){try{if(text.length>150000)throw Error('size');const value=validate(JSON.parse(text));if(!confirm('حافظه پروژه فعلی با نسخه واردشده جایگزین شود؟'))return;if(persist(value)){render();el('dJson').value='';document.dispatchEvent(new Event('jarvis-dev-json-imported'))}}catch{status('JSON معتبر نیست؛ حافظه موجود عوض نشد.')}}
 el('dImport').onclick=()=>el('dFile').click();el('dFile').onchange=async()=>{const file=el('dFile').files[0];try{if(file&&file.size<=300000)importText(await file.text());else if(file)status('فایل بیش از حد بزرگ است.')}catch{status('خواندن فایل ناموفق بود.')}finally{el('dFile').value=''}};
 el('dImportText').onclick=()=>importText(el('dJson').value);
 el('dCommand').onclick=()=>enterCore();el('dSettings').onclick=()=>panel09('systemOverlay');el('dAgents').onclick=()=>panel09('agentOverlay');el('dLegacy').onclick=()=>panel09('projectsOverlay');
@@ -816,7 +818,7 @@ async function refresh(){
  try{const response=await fetch(address,{cache:'no-store',credentials:'omit',redirect:'error',signal:req.signal});if(!response.ok)throw Error('http');const raw=await response.text();if(raw.length>32000)throw Error('size');if(run===epoch&&enabled)render(JSON.parse(raw))}
  catch{if(run===epoch&&enabled){reset();message('Disconnected / No Telemetry — داده معتبر و تازه دریافت نشد.')}}finally{clearTimeout(timeout);if(controller===req)controller=null}
 }
-e('dTelemetryConnect').onclick=()=>{try{const u=endpointValid(e('dTelemetryUrl').value.trim());if(!confirm('بررسی خواندنی داده‌ها از این آدرس انجام شود؟'))return;++epoch;controller?.abort();controller=null;address=u;enabled=true;try{localStorage.setItem(KEY,u)}catch{}reset();message('در حال بررسی…');refresh()}catch{message('آدرس HTTPS معتبر بدون کلید، query یا fragment وارد کن.')}};
+e('dTelemetryConnect').onclick=()=>{try{const u=endpointValid(e('dTelemetryUrl').value.trim());if(!confirm('بررسی خواندنی داده‌ها از این آدرس انجام شود؟'))return;++epoch;controller?.abort();controller=null;address=u;enabled=true;e('dTelemetryUrl').value=u;try{localStorage.setItem(KEY,u)}catch{}reset();message('در حال بررسی…');refresh()}catch{message('آدرس HTTPS معتبر بدون کلید، query یا fragment وارد کن.')}};
 e('dTelemetryDisconnect').onclick=()=>{++epoch;enabled=false;controller?.abort();controller=null;address='';try{localStorage.removeItem(KEY)}catch{}e('dTelemetryUrl').value='';reset();message('Disconnected / No Telemetry')};
 setInterval(()=>{if(lastObserved&&Date.now()-lastObserved>=120000){reset();message('No Telemetry — آخرین داده منقضی شد.')}},5000);
 setInterval(refresh,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(lastObserved&&Date.now()-lastObserved>=120000)reset();refresh()}});
@@ -838,11 +840,66 @@ function modeApply(){e('devHub').dataset.routine=state.mode;for(const b of e('dM
 for(const b of e('dModes').querySelectorAll('button'))b.onclick=()=>{state.mode=b.dataset.routine;modeApply();save();if(state.mode==='test')e('dHardware').scrollIntoView({block:'start'});if(state.mode==='work')e('dMemory').scrollIntoView({block:'start'})};
 for(const [id,k] of [['dPrinterBudget','printer'],['dPlaBudget','pla']]){e(id).value=state[k];e(id).oninput=()=>{state[k]=e(id).value;save()}}
 function remind(){if(document.hidden)return;const r=state.reminder;if(!r){e('dReminderStatus').textContent='یادآوری ثبت نشده.';return}const label=r.type==='printer'?'بودجه پرینتر':'بودجه فیلامنت';e('dReminderStatus').textContent=(Date.now()>=r.at?'زمان یادآوری رسیده: ':'یادآور: ')+label+' · '+new Date(r.at).toLocaleString()}
-e('dSetReminder').onclick=()=>{const at=new Date(e('dReminderDate').value).getTime();if(!Number.isFinite(at)||at<=Date.now()){e('dReminderStatus').textContent='یک زمان آینده انتخاب کن.';return}state.reminder={type:e('dReminderLabel').value,at};save();remind()};
-e('dCancelReminder').onclick=()=>{state.reminder=null;save();remind()};
+e('dSetReminder').onclick=()=>{const at=new Date(e('dReminderDate').value).getTime();if(!Number.isFinite(at)||at<=Date.now()){e('dReminderStatus').textContent='یک زمان آینده انتخاب کن.';return}state.reminder={type:e('dReminderLabel').value,at};e('dReminderDate').value='';save();remind()};
+e('dCancelReminder').onclick=()=>{state.reminder=null;e('dReminderDate').value='';save();remind()};
 function checks(){e('dPrintChecks').replaceChildren();items.forEach((title,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=state.checks[i];c.onchange=()=>{state.checks[i]=c.checked;save()};l.append(c,document.createTextNode(title));e('dPrintChecks').append(l)})}
 e('dResetChecks').onclick=()=>{state.checks=items.map(()=>false);save();checks()};modeApply();checks();remind();
 setInterval(remind,30000);document.addEventListener('visibilitychange',remind);
+})();
+</script>
+<script>
+(() => {
+if(native||tvVoiceMode)return;
+const e=id=>document.getElementById(id), key='jarvis-dev-agent-tasks-v1';
+const roles={code:'کد',test:'تست',report:'گزارش'},statuses={pending:'در انتظار',working:'در حال انجام',review:'در انتظار تأیید',approved:'تأیید شده'};
+let tasks=[];
+try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))tasks=raw.filter(t=>t&&typeof t.title==='string'&&t.title.length<=240&&Object.hasOwn(roles,t.role)&&Object.hasOwn(statuses,t.status)).slice(0,100)}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(tasks));e('dAgentStatus').textContent='تابلوی محلی ذخیره شد.'}catch{e('dAgentStatus').textContent='ذخیره ناموفق بود.'}}
+function render(){e('dAgentList').replaceChildren();for(const t of tasks){const card=document.createElement('div');card.className='d-card';const title=document.createElement('p');title.textContent=roles[t.role]+' — '+t.title;const state=document.createElement('select');state.setAttribute('aria-label','وضعیت: '+t.title);for(const [k,v] of Object.entries(statuses)){const o=document.createElement('option');o.value=k;o.textContent=v;state.append(o)}state.value=t.status;state.onchange=()=>{if(state.value==='approved'&&!confirm('نتیجه این وظیفه را بررسی و تأیید کرده‌ای؟')){state.value=t.status;return}t.status=state.value;save()};const remove=document.createElement('button');remove.textContent='حذف';remove.onclick=()=>{tasks=tasks.filter(x=>x!==t);save();render()};card.append(title,state,remove);e('dAgentList').append(card)}}
+e('dAgentAdd').onclick=()=>{const title=e('dAgentTask').value.trim(),role=e('dAgentRole').value;if(!title||tasks.length>=100||!Object.hasOwn(roles,role))return;tasks.push({title,role,status:'pending'});e('dAgentTask').value='';save();render()};render();
+})();
+</script>
+<script>
+(() => {
+'use strict';
+if(native||tvVoiceMode)return;
+const e=id=>document.getElementById(id),current=document.querySelector('meta[name="jarvis-release"]').content;
+const versionPattern=/^\d{1,8}\.\d{1,8}\.\d{1,8}$/;
+function isNewer(a,b){if(typeof a!=='string'||typeof b!=='string'||!versionPattern.test(a)||!versionPattern.test(b))return false;const aa=a.split('.').map(Number),bb=b.split('.').map(Number);for(let i=0;i<3;i++){if(aa[i]!==bb[i])return aa[i]>bb[i]}return false}
+const say=t=>e('dUpdateStatus').textContent=t;
+const canonical=new URL('dev.html',location.href),manifest=new URL('updates.json',canonical);
+let checking=false,jsonDirty=false;
+const pendingInputs=['dNewTask','dAgentTask','dReminderDate'];
+e('dJson').addEventListener('input',()=>{jsonDirty=!!e('dJson').value.trim()});
+e('dExport').addEventListener('click',()=>{jsonDirty=false});document.addEventListener('jarvis-dev-json-imported',()=>{jsonDirty=false});
+function safe(){const active=document.activeElement;return !document.hidden&&!busy&&!connecting&&mode==='standby'&&!activePanel()&&!directVoiceSession&&!cameraStream&&!wakeRecognition&&!jsonDirty&&!['dMemoryStatus','dRoutineSave','dAgentStatus'].some(id=>e(id).textContent.includes('ناموفق'))&&!pendingInputs.some(id=>e(id).value.trim())&&e('dTelemetryUrl').value===(localStorageSafe('jarvis-dev-telemetry-url')||'')&&!active?.matches('input,textarea,select,[contenteditable=true]')&&window.jarvisMayRefresh()}
+function localStorageSafe(k){try{return localStorage.getItem(k)}catch{return null}}
+function attemptKey(version){return 'jarvis-dev-update:'+canonical.pathname+':'+version}
+function tried(version){if(new URL(location.href).searchParams.get('dev_update')===version)return true;try{return sessionStorage.getItem(attemptKey(version))==='1'}catch{return false}}
+function mark(version){try{sessionStorage.setItem(attemptKey(version),'1')}catch{}}
+async function check(){
+ if(checking||document.hidden)return;
+ if(!/^https?:$/.test(location.protocol)||canonical.origin!==location.origin||!canonical.pathname.endsWith('/dev.html')){say('بررسی نسخه فقط روی وب‌سایت آزمایشی فعال است.');return}
+ checking=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ const fetchFresh=url=>fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});
+ try{
+  say('در حال بررسی نسخه…');const url=new URL(manifest);url.searchParams.set('_',Date.now());const response=await fetchFresh(url);if(!response.ok)throw Error('manifest');const data=await response.json(),latest=data.dev_latest_version;
+  if(data.auto_reload!==true){say('به‌روزرسانی خودکار غیرفعال است.');return}
+  if(typeof latest!=='string'||!versionPattern.test(latest)){say('نسخه آزمایشی در فایل انتشار تعریف نشده.');return}
+  if(!isNewer(latest,current)){say('نسخه آزمایشی به‌روز است: '+current);return}
+  if(tried(latest)){say('نسخه '+latest+' قبلاً امتحان شد؛ برای جلوگیری از تکرار، بارگیری خودکار متوقف شد.');return}
+  if(!safe()){say('نسخه '+latest+' آماده است؛ منتظر پایان کار فعال.');return}
+  const page=new URL(canonical);page.searchParams.set('dev_update',latest);page.searchParams.set('ts',Date.now());const next=await fetchFresh(page);if(!next.ok)throw Error('page');
+  const doc=new DOMParser().parseFromString(await next.text(),'text/html');
+  const actual=doc.querySelector('meta[name="jarvis-release"]')?.content;
+  if(actual!==latest){say('در انتظار انتشار کامل نسخه '+latest+'…');return}
+  if(!safe()){say('نسخه جدید آماده است؛ منتظر پایان کار فعال.');return}
+  mark(latest);say('بارگیری نسخه '+latest+'…');location.replace(page.href);
+ }catch{say('بررسی نسخه ناموفق؛ در بررسی بعدی دوباره تلاش می‌شود.')}
+ finally{clearTimeout(timer);checking=false;e('dUpdateChecked').textContent='آخرین بررسی: '+new Date().toLocaleTimeString()}
+}
+e('dUpdateNow').onclick=check;
+setInterval(check,120000);window.addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});check();
 })();
 </script>
 </body></html>
