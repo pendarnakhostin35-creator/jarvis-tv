@@ -284,6 +284,47 @@ body #stage .overlay.open,body.tv-voice-only #stage .overlay.open{display:flex!i
 @media(orientation:portrait){#stage>.avatar-view,body.phone #stage>.avatar-view{width:135vw!important}#stage #coreTrigger,body.phone #stage #coreTrigger{width:82vw!important;height:82vw!important}#homeTitle{top:max(8vh,calc(env(safe-area-inset-top) + 20px))}}
 @media(max-height:420px){#homeTitle{top:8px}#homeTitle h1{font-size:18px}#homeTitle p{font-size:10px}#homeControls{bottom:4px}#homeSignal{display:none}#homePanels{min-height:40px}}
 </style>
+<style id="glassDrawerStyle">
+#devHub:not([hidden]){display:flex;align-items:flex-end;justify-content:center}
+#devHub{position:fixed;inset:0;z-index:40;overflow:hidden!important;padding:0!important;background:rgba(1,5,11,.28)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#e8f2f7;direction:rtl;touch-action:manipulation}
+#devHub .d-wrap{width:min(100%,680px);max-width:none;max-height:86vh;max-height:min(86dvh,800px);overflow:auto;overscroll-behavior:contain;margin:0;padding:8px 20px max(20px,calc(env(safe-area-inset-bottom) + 10px));display:flex;flex-direction:column;gap:16px;background:linear-gradient(150deg,rgba(37,49,61,.92),rgba(15,22,33,.94));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(217,239,250,.13);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -12px 60px #0004;scrollbar-width:thin;scrollbar-color:#677b8a55 transparent}
+#devHub .sheet-handle{width:37px;height:5px;flex:0 0 5px;margin:0 auto 2px;border-radius:20px;background:rgba(216,230,239,.38)}
+#devHub .d-head{position:sticky;top:-8px;z-index:3;display:flex;align-items:center;justify-content:space-between;background:rgba(27,37,49,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);margin:0 -20px;padding:10px 20px;border-bottom:1px solid #e1f3ff0b;gap:12px}
+#devHub .d-heading{display:flex;align-items:center;gap:9px;min-width:0}
+#devHub .d-head h1{margin:0;color:#f4f8fb;font:700 clamp(19px,2.1vw,25px)/1.3 system-ui,sans-serif;letter-spacing:0;direction:rtl}
+#devHub .d-head .d-tag{font:500 11px system-ui,sans-serif;letter-spacing:.09em;color:#9caebd}
+#devHub #dClose,#devHub #dBack{display:grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #d8edff18;background:#f1f8ff12;color:#e8f1fa;font:400 27px/1 system-ui;clip-path:none;filter:none;box-shadow:none}
+#devHub #dDrawerNav:not([hidden]){display:flex;flex-direction:column;gap:16px}
+#devHub .d-nav-group{min-width:0}.d-nav-label{display:block;color:#b0bfca;font-size:12px;font-weight:600;margin:0 9px 6px}
+#devHub .d-nav-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid #d9edff13;background:#d9edff15;border-radius:18px;overflow:hidden}
+#devHub .d-nav-cells button{min-height:54px;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:right;font-size:14px;font-weight:550;line-height:1.4;border:0;border-radius:0;background:rgba(23,34,46,.88);color:#f0f5fa;padding:11px 13px}
+#devHub .d-nav-cells button:after{content:"‹";font:400 23px/1 system-ui;color:#8c9eac;flex:none}
+#devHub .d-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;min-width:0}
+#devHub .d-wrap > section.d-card > h2{display:none}#devHub .d-grid{gap:8px}
+#devHub #dHardwareCards .d-card{padding:13px 15px;border-radius:16px;border:1px solid #dbedff16;background:#f2f7ff08}
+#devHub button,#devHub .d-actions button{clip-path:none;filter:none;box-shadow:none;min-height:44px;border:1px solid #d8edff20;border-radius:100px;background:#e9f3ff0d;color:#e8f2f8;padding:9px 15px}
+#devHub button:hover,#devHub button:focus-visible{background:#ddecff20;filter:none;outline:2px solid #8ccadd80;outline-offset:-2px}
+#devHub .d-primary{background:#c6e7f2;color:#112630;border-color:transparent}
+#devHub #dMic{min-height:54px!important;font-size:16px!important}
+#devHub input:not([type=checkbox]),#devHub select,#devHub textarea{border:1px solid #d8edff1d;border-radius:14px;background:#040a1280;box-shadow:none;color:#eaf3f7;max-width:100%;min-width:0}
+#devHub input:focus,#devHub textarea:focus,#devHub select:focus{box-shadow:none;border-color:#91cbd2aa}
+#devHub label{color:#aebfcb}#devHub .d-status,#devHub p{font-size:14px;color:#b5c7d1}
+#devHub .d-task{border-bottom-color:#ccf0ff16}
+#devHub details{border:1px solid #d8edff18;border-radius:14px;padding:12px;background:#eaf4ff07;min-width:0}#devHub summary{cursor:pointer;color:#b9d7e2}
+#devHub #dHistoryList li{border-radius:12px;background:#d3eaff08;border:0}
+#devHub #dAgentList .d-card{background:#d3eaff08;border:1px solid #d8edff18;padding:12px;border-radius:16px;margin-top:6px}
+#devHub #dModes button[aria-pressed=true]{background:#c6e7f2;color:#112630;border-color:transparent}
+#devHub [hidden]{display:none!important}
+body #stage .overlay.open:not(#replyOverlay){align-items:flex-end;justify-content:center;padding:0!important;background:rgba(1,5,11,.28)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+body #stage .overlay.open:not(#replyOverlay) .dial{width:min(100%,720px);max-width:none;max-height:86vh;max-height:86dvh;border-radius:28px 28px 0 0;border:1px solid #d9edff26;border-bottom:0;clip-path:none;background:linear-gradient(150deg,#25313deb,#0f1621f2);box-shadow:0 -12px 60px #0003;padding:22px 20px max(20px,calc(env(safe-area-inset-bottom) + 10px));color:#e8f2f7}
+body #stage .overlay:not(#replyOverlay) .dial:before{content:"";display:block;margin:-11px auto 16px;width:36px;height:5px;background:#d8e6ef62;border-radius:10px}
+body #stage .overlay:not(#replyOverlay) button{border-radius:18px;clip-path:none;filter:none;box-shadow:none;border-color:#d9edff26;background:#e9f3ff0d;color:#e8f2f8}
+body #stage .overlay:not(#replyOverlay) [data-close]{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:20px}
+body #stage .overlay:not(#replyOverlay) button:focus-visible{outline:2px solid #8ccadd80;outline-offset:1px}
+@media(max-width:380px){#devHub .d-wrap{padding-inline:14px}#devHub .d-head{margin-inline:-14px;padding-inline:14px}#devHub .d-nav-cells button{padding-inline:10px;font-size:13px}}
+@media(min-width:900px) and (min-height:600px){#devHub .d-wrap{width:min(100%,760px);padding-inline:28px}#devHub .d-head{margin-inline:-28px;padding-inline:28px}#devHub .d-nav-cells button{font-size:16px;min-height:58px}}
+@media(max-height:480px){#devHub .d-wrap,body #stage .overlay.open:not(#replyOverlay) .dial{max-height:96vh;max-height:96dvh}}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -755,9 +796,14 @@ window.jarvisMayRefresh=()=>!busy&&!connecting&&mode!=='listening'&&mode!=='spea
 if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 </script>
 <main id="devHub" hidden aria-label="مرکز کنترل جارویس"><div class="d-wrap">
-<header class="d-head"><div><h1>J.A.R.V.I.S</h1><span id="dVersion" class="d-tag"></span></div><button id="dClose" aria-label="بستن پنل‌ها">✕</button></header>
-<nav id="dDrawerNav" aria-label="پنل‌ها"><button data-dpanel="dHome">فرمان و تنظیمات</button><button data-dpanel="dVoice">صدا</button><button data-dpanel="dMemory">حافظه / JSON</button><button data-dpanel="dHardware">سخت‌افزار</button><button data-dpanel="dRoutines">روتین‌ها / چاپ</button><button data-dpanel="dAgentCenter">ایجنت‌ها</button><button data-dpanel="dUpdates">آپدیت</button><button data-dpanel="dHistory">تاریخچه فرمان</button></nav>
-<section class="d-card d-hero" id="dHome"><div class="d-orb" aria-hidden="true"></div><div><h2>مرکز فرمان</h2><p id="dRuntime">حالت محلی</p><div class="d-actions"><button id="dCommand" class="d-primary">فرمان / تایپ</button><button id="dSettings">تنظیمات</button><button id="dAgents">ایجنت‌ها</button></div></div></section>
+<div class="sheet-handle" aria-hidden="true"></div>
+<header class="d-head"><div class="d-heading"><button id="dBack" aria-label="بازگشت به پنل‌ها" hidden>‹</button><div><h1 id="dSheetTitle">پنل‌ها</h1><span id="dVersion" class="d-tag"></span></div></div><button id="dClose" aria-label="بستن پنل‌ها">×</button></header>
+<nav id="dDrawerNav" aria-label="پنل‌ها">
+<div class="d-nav-group"><span class="d-nav-label">فرمان</span><div class="d-nav-cells"><button id="dCommand">فرمان / تایپ</button><button data-dpanel="dVoice">صدا</button><button id="dAgents">هوش مصنوعی‌ها</button><button data-dpanel="dHistory">تاریخچه فرمان</button></div></div>
+<div class="d-nav-group"><span class="d-nav-label">پروژه</span><div class="d-nav-cells"><button data-dpanel="dMemory">حافظه / JSON</button><button data-dpanel="dHardware">سخت‌افزار</button><button data-dpanel="dRoutines">روتین‌ها / چاپ</button><button data-dpanel="dAgentCenter">ایجنت‌ها</button></div></div>
+<div class="d-nav-group"><span class="d-nav-label">سیستم</span><div class="d-nav-cells"><button id="dSettings">تنظیمات</button><button data-dpanel="dUpdates">آپدیت</button></div></div>
+</nav>
+<p id="dRuntime" hidden></p>
 <section class="d-card" id="dVoice"><h2>فرمان صوتی</h2><div class="d-actions"><button id="dMic" class="d-primary" style="min-height:70px;flex:1;font-size:18px">🎙 شروع گفتار</button><button id="dMute" aria-pressed="false">بی‌صدا</button><button id="dVoiceLang">FA / فارسی</button></div><p id="dVoiceStatus" role="status"></p><p class="d-muted">تشخیص گفتار و صدای فارسی به دستگاه وابسته است. هسته فقط با سطح واقعی میکروفون یا صوت قابل اندازه‌گیری حرکت می‌کند؛ صدای ترکیبی مرورگر بدون سیگنال قابل دریافت ثابت می‌ماند.</p></section>
 <section class="d-card" id="dMemory"><h2>حافظه پروژه</h2><div class="d-grid"><div class="d-field"><label for="dProject">نام پروژه</label><input id="dProject" maxlength="120" placeholder="نام پروژه"></div><div class="d-field"><label for="dProgress">وضعیت پروژه</label><input id="dProgress" maxlength="500" placeholder="آخرین وضعیت واقعی"></div></div>
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
@@ -954,10 +1000,12 @@ setInterval(check,120000);window.addEventListener('online',check);document.addEv
 'use strict';
 const e=id=>document.getElementById(id),hub=e('devHub'),toggle=e('homePanels'),panels=[...hub.querySelectorAll('section.d-card')];
 function closeDrawer(){hub.dataset.open='false';hub.hidden=true;toggle.setAttribute('aria-expanded','false')}
-function openDrawer(id='dHome'){endDirectSession();if(activePanel()?.id==='projectsOverlay'&&!wsCanLeave())return;document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();clearBrainReply();voiceStatus('');panels.forEach(p=>p.hidden=p.id!==id);hub.dataset.open='true';hub.hidden=false;hub.scrollTop=0;toggle.setAttribute('aria-expanded','true');hub.querySelectorAll('[data-dpanel]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dpanel===id)));e('dClose').focus({preventScroll:true})}
+function openDrawer(id='dHome'){endDirectSession();if(activePanel()?.id==='projectsOverlay'&&!wsCanLeave())return;document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();clearBrainReply();voiceStatus('');panels.forEach(p=>p.hidden=p.id!==id);e('dDrawerNav').hidden=id!=='dHome';e('dBack').hidden=id==='dHome';e('dSheetTitle').textContent=id==='dHome'?'پنل‌ها':(e(id)?.querySelector('h2')?.textContent||'پنل‌ها');hub.dataset.open='true';hub.hidden=false;hub.scrollTop=0;hub.querySelector('.d-wrap').scrollTop=0;toggle.setAttribute('aria-expanded','true');hub.querySelectorAll('[data-dpanel]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dpanel===id)));e('dClose').focus({preventScroll:true})}
 closeDrawer();panels.forEach(p=>p.hidden=true);
 toggle.onclick=()=>hub.hidden?openDrawer():closeDrawer();
 e('dClose').onclick=()=>{closeDrawer();toggle.focus({preventScroll:true})};
+e('dBack').onclick=()=>openDrawer('dHome');
+hub.addEventListener('click',ev=>{if(ev.target===hub){closeDrawer();toggle.focus({preventScroll:true})}});
 hub.querySelectorAll('[data-dpanel]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.dpanel));
 const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id)};
 e('dCommand').onclick=()=>openLegacy('commandOverlay');e('dAgents').onclick=()=>openLegacy('agentOverlay');e('dSettings').onclick=()=>openLegacy('systemOverlay');e('dLegacy').onclick=()=>openLegacy('projectsOverlay');
