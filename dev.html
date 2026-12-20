@@ -443,6 +443,48 @@ body #stage .overlay:not(#replyOverlay) .dev-sheet-grip{margin:-11px auto 7px}
  #devHub .sheet-content-entering,#devHub.sheet-returning>.d-wrap,#stage .overlay.sheet-returning>.dial{animation:none!important}
 }
 </style>
+
+<style id="finalCoreAndSheetLayout">
+/* Idle home is only the original core and its title. Hidden elements remain for existing controller references. */
+#homeControls[hidden],#homePanels[hidden],#homeCommand[hidden]{display:none!important}
+#homeTitle{touch-action:manipulation}
+#stage{touch-action:manipulation}
+#devHub,body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay){
+ top:var(--dev-vv-top,0px)!important;bottom:auto!important;left:var(--dev-vv-left,0px)!important;right:auto!important;width:var(--dev-vv-width,100%)!important;height:var(--dev-vv-height,100vh)!important;max-height:var(--dev-vv-height,100vh)!important
+}
+#devHub .d-wrap,body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{
+ max-height:min(calc(var(--dev-vv-height,100vh) - 18px),86vh,850px)!important;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:16px 24px
+}
+#devHub .d-wrap{padding-bottom:max(20px,calc(env(safe-area-inset-bottom) + 10px))}
+body.dev-keyboard #devHub .d-wrap,body.dev-keyboard #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{max-height:calc(var(--dev-vv-height,100vh) - 6px)!important;padding-bottom:14px}
+#devHub .d-actions:not(:has(input:not([type=file]),select,textarea)),body #stage .overlay .quick-grid,body #stage .overlay .dial-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;direction:rtl
+}
+#devHub .d-actions:not(:has(input:not([type=file]),select,textarea))>button,body #stage .overlay .quick-grid>button,body #stage .overlay .dial-actions>button{
+ min-width:0!important;width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+#devHub .d-actions:not(:has(input:not([type=file]),select,textarea))>button:last-of-type:nth-of-type(odd),body #stage .overlay .quick-grid>button:last-child:nth-child(odd),body #stage .overlay .dial-actions>button:last-child:nth-child(odd){grid-column:1/-1}
+#devHub #dModes{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#devHub #dModes>button:last-child{grid-column:auto!important}
+#devHub #dVoice .d-actions #dMic{grid-column:1/-1}
+#devHub #dVoice .d-actions #dVoiceLang{grid-column:auto}
+body #stage #systemOverlay #systemMount{grid-template-columns:repeat(2,minmax(0,1fr))}
+body #stage #systemOverlay #systemMount>button{grid-column:auto!important}
+body #stage #systemOverlay #systemMount>button:last-child:nth-child(odd){grid-column:1/-1!important}
+#stage .overlay .panelhead,#stage .overlay .ws-head{gap:8px;align-items:center;min-width:0}
+#stage .overlay .panelhead h2,#stage .overlay .ws-head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+body #stage .overlay:not(#replyOverlay) .dev-legacy-back{flex:none;min-width:0;min-height:44px;padding:7px 11px;white-space:nowrap;border-radius:999px;font:600 12px system-ui;color:#dbf0f8;background:#d7f2ff17;border:1px solid #cbeaff35;direction:ltr}
+body #stage .overlay:not(#replyOverlay) .dev-legacy-back:focus-visible{outline:2px solid #9cd9f3}
+#stage #commandOverlay #commandForm{display:flex;align-items:stretch;min-width:0}
+#stage #commandOverlay #commandForm input{min-width:0;width:0;flex:1;font-size:16px}
+#stage #commandOverlay #commandForm button{flex:none;min-width:60px;min-height:44px}
+#devHub input:not([type=checkbox]),#devHub textarea,#devHub select,body #stage .overlay input:not([type=checkbox]),body #stage .overlay select,body #stage .overlay textarea{font-size:max(16px,1em);scroll-margin-block:16px 24px}
+@media(min-width:760px){
+ body #stage .overlay .quick-grid:has(>button:last-child:nth-child(3n)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ body #stage .overlay .quick-grid:has(>button:last-child:nth-child(3n))>button{grid-column:auto!important}
+}
+@media(max-width:380px){#stage .overlay .panelhead h2{font-size:18px}body #stage .overlay:not(#replyOverlay) .dev-legacy-back{padding-inline:7px;font-size:11px}}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -452,7 +494,7 @@ body #stage .overlay:not(#replyOverlay) .dev-sheet-grip{margin:-11px auto 7px}
 <section class="hud sys-panel"><h2 class="label">SYSTEM TELEMETRY <small>ACTUAL</small></h2><div class="gauges"><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="cpuCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="cpu">--</strong><small>APP CPU</small></div><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="ramCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="ram">--</strong><small>SYSTEM RAM</small></div></div><div class="network-info"><span id="network">NETWORK: UNKNOWN</span><span id="netLight">●</span></div><svg class="spark" viewBox="0 0 234 24" preserveAspectRatio="none"><path d="M0 23H234" stroke="rgba(0,243,255,.2)"/><polyline id="sparkline" points=""/></svg></section>
 <section class="hud agent-panel"><h2 class="label">AGENT MATRIX <small>SELECT</small></h2><div class="agents" id="agentList"></div><p class="agent-footer" id="agentFooter">چهار پروفایل محلی؛ مغز آنلاین متصل نیست.</p></section>
 <section class="hud terminal"><h2 class="label">LIVE TERMINAL <small id="terminalTarget">JARVIS</small></h2><div class="log" id="log" role="log" aria-live="polite"></div><form class="compose" id="commandForm"><input id="command" placeholder="پیام یا فرمان..." maxlength="800" required><button type="submit">SEND</button></form></section>
-<div id="homeTitle"><h1>J.A.R.V.I.S</h1><p>PENDAR EDITION • V0.9.6</p></div><div id="homeControls"><button id="homePanels" aria-controls="devHub" aria-expanded="false" hidden tabindex="-1">پنل‌ها</button><button id="homeCommand" aria-label="فرمان متنی" title="فرمان متنی">⌨ فرمان</button><p id="homeSignal" aria-live="polite">آماده دریافت فرمان</p></div><div class="avatar-view" aria-hidden="true"><canvas id="hudCanvas" width="640" height="448" aria-hidden="true"></canvas><div class="avatar-caption" id="avatarCaption">NEURAL PARTICLE CORE · STANDBY</div></div>
+<div id="homeTitle"><h1>J.A.R.V.I.S</h1><p>PENDAR EDITION</p></div><div id="homeControls" hidden><button id="homePanels" aria-controls="devHub" aria-expanded="false" hidden tabindex="-1">پنل‌ها</button><button id="homeCommand" aria-label="فرمان متنی" hidden tabindex="-1">فرمان</button><p id="homeSignal" aria-live="polite">آماده دریافت فرمان</p></div><div class="avatar-view" aria-hidden="true"><canvas id="hudCanvas" width="640" height="448" aria-hidden="true"></canvas><div class="avatar-caption" id="avatarCaption">NEURAL PARTICLE CORE · STANDBY</div></div>
 <button id="coreTrigger" aria-label="فعال کردن جارویس و باز کردن فرمان‌ها" title="Activate JARVIS"></button><button id="wakeIndicator" hidden>● میکروفون فعال · توقف</button><div class="core-text"><div class="core-title" id="coreTitle">J.A.R.V.I.S</div><div class="core-state" id="coreState">● STANDBY</div><div class="core-detail" id="coreDetail">آماده فرمان‌های قطعی محلی</div></div>
 <div class="core-controls"><button id="mic">🎙 گوش دادن</button><button id="voice">صدا: روشن</button><button id="voiceLang">FA / فارسی</button></div>
 <footer class="footer"><span>PENDAR EDITION // LOCAL WORKSPACE</span><span id="notice" role="status">برای ساخت اسکریپت یا ذخیره ایده، فرمان وارد کنید.</span></footer>
@@ -1121,18 +1163,28 @@ function closeDrawer(){hub.dataset.open='false';hub.hidden=true;toggle.setAttrib
 function openDrawer(id='dHome'){endDirectSession();if(activePanel()?.id==='projectsOverlay'&&!wsCanLeave())return;document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();clearBrainReply();voiceStatus('');panels.forEach(p=>p.hidden=p.id!==id);e('dDrawerNav').hidden=id!=='dHome';e('dBack').hidden=id==='dHome';e('dSheetTitle').textContent=id==='dHome'?'پنل‌ها':(e(id)?.querySelector('h2')?.textContent||'پنل‌ها');hub.dataset.open='true';hub.hidden=false;hub.scrollTop=0;hub.querySelector('.d-wrap').scrollTop=0;toggle.setAttribute('aria-expanded','true');hub.querySelectorAll('[data-dpanel]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dpanel===id)));e('dClose').focus({preventScroll:true})}
 closeDrawer();panels.forEach(p=>p.hidden=true);
 toggle.onclick=()=>hub.hidden?openDrawer():closeDrawer();
-e('dClose').onclick=()=>{closeDrawer();e('homeCommand').focus({preventScroll:true})};
+e('dClose').onclick=()=>{closeDrawer();e('coreTrigger').focus({preventScroll:true})};
 e('dBack').onclick=()=>openDrawer('dHome');
-hub.addEventListener('click',ev=>{if(ev.target===hub){closeDrawer();e('homeCommand').focus({preventScroll:true})}});
+hub.addEventListener('click',ev=>{if(ev.target===hub){closeDrawer();e('coreTrigger').focus({preventScroll:true})}});
 hub.querySelectorAll('[data-dpanel]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.dpanel));
-const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id)};
+const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id);if(id==='weatherOverlay'&&activePanel()?.id===id)loadWeather()};
 e('dCommand').onclick=()=>openLegacy('commandOverlay');e('dAgents').onclick=()=>openLegacy('agentOverlay');e('dSettings').onclick=()=>openLegacy('systemOverlay');e('dLegacy').onclick=()=>openLegacy('projectsOverlay');
 hub.querySelectorAll('[data-routine]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.routine==='test')openDrawer('dHardware');else if(b.dataset.routine==='work')openDrawer('dMemory')}));
 e('coreTrigger').onclick=()=>{closeDrawer();if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition)enterVoiceCore();else openLegacy('commandOverlay')};
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();e('homeCommand').focus({preventScroll:true})}else if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&ev.key.toLowerCase()==='p'&&!ev.repeat){ev.preventDefault();if(hub.hidden)openDrawer();else closeDrawer()}});
+function emergencyText(){if(busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();openLegacy('commandOverlay');if(activePanel()?.id==='commandOverlay')e('command').focus({preventScroll:true})}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();e('coreTrigger').focus({preventScroll:true})}else if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&ev.key.toLowerCase()==='p'&&!ev.repeat){ev.preventDefault();emergencyText()}});
 let tapCount=0,lastTap=0;
-e('homeTitle').addEventListener('click',()=>{const now=performance.now();tapCount=now-lastTap<700?tapCount+1:1;lastTap=now;if(tapCount>=3){tapCount=0;if(hub.hidden)openDrawer();else closeDrawer()}});
-e('homeCommand').onclick=()=>{if(busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();openLegacy('commandOverlay');e('command').focus({preventScroll:true})};
+e('stage').addEventListener('click',ev=>{
+ if(!hub.hidden||activePanel()||!(ev.target===e('stage')||e('homeTitle').contains(ev.target))){tapCount=0;return}
+ const now=performance.now();tapCount=now-lastTap<700?tapCount+1:1;lastTap=now;
+ if(tapCount>=3){tapCount=0;emergencyText()}
+});
+e('homeCommand').onclick=emergencyText;
+// Back to the same panel menu from legacy glass subpages, while preserving existing close and unsaved-work guards.
+for(const header of document.querySelectorAll('#stage .overlay:not(#replyOverlay) .panelhead,#stage .overlay:not(#replyOverlay) .ws-head')){
+ const close=header.querySelector('[data-close],#closeProjects,#closeConnect');if(!close)continue;
+ const back=document.createElement('button');back.type='button';back.className='dev-legacy-back';back.textContent='← پنل‌ها';back.setAttribute('aria-label','بازگشت به پنل‌ها');back.onclick=()=>openDrawer('dHome');close.parentNode.insertBefore(back,close);
+}
 const updateSignal=()=>{const t=mode==='listening'?'در حال گوش دادن…':mode==='speaking'?'در حال پاسخ صوتی…':mode==='processing'?'در حال بررسی…':mode==='warning'?'اتصال در دسترس نیست':'آماده دریافت فرمان';if(e('homeSignal').textContent!==t)e('homeSignal').textContent=t};
 new MutationObserver(updateSignal).observe(document.body,{attributes:true,attributeFilter:['data-mode']});updateSignal();
 const key='jarvis-dev-command-log-v1';let history=[];
@@ -1157,7 +1209,9 @@ function panelIntent(text){
   'هوش مصنوعی ها':'agentOverlay','هوش مصنوعی':'agentOverlay','پروفایل ها':'agentOverlay','ai profiles':'agentOverlay',
   'تنظیمات':'systemOverlay','تنظیمات سیستم':'systemOverlay','settings':'systemOverlay','system settings':'systemOverlay',
   'فرمان':'commandOverlay','فرمان متنی':'commandOverlay','فرمان تایپ':'commandOverlay','تایپ':'commandOverlay','command':'commandOverlay','type':'commandOverlay',
-  'تنظیمات اتصال':'connectOverlay','connection settings':'connectOverlay'
+  'تنظیمات اتصال':'connectOverlay','connection settings':'connectOverlay',
+  'آب و هوا':'weatherOverlay','آب وهوا':'weatherOverlay','آبوهوا':'weatherOverlay','آب هوا':'weatherOverlay','هوا':'weatherOverlay','هوا چطوره':'weatherOverlay','وضعیت هوا':'weatherOverlay','پیش بینی هوا':'weatherOverlay','weather':'weatherOverlay','weather forecast':'weatherOverlay',
+  'موسیقی':'musicOverlay','آهنگ':'musicOverlay','music':'musicOverlay','دوربین':'cameraOverlay','camera':'cameraOverlay','راهنما':'helpOverlay','help':'helpOverlay','پروژه ها':'projectsOverlay','projects':'projectsOverlay','ماموریت ها':'missionOverlay','ماموریت':'missionOverlay','missions':'missionOverlay'
  };
  const name=Object.hasOwn(aliases,key)?key:key.replace(/^پنل\s+/,'');
  if(Object.hasOwn(aliases,name))return{panel:aliases[name]};
@@ -1262,6 +1316,31 @@ const observer=new MutationObserver(()=>{
  next.classList.add('sheet-content-entering');contentTimer=setTimeout(()=>next.classList.remove('sheet-content-entering'),290);
 });
 for(const p of pages)observer.observe(p,{attributes:true,attributeFilter:['hidden']});
+})();
+</script>
+<script>
+(() => {
+'use strict';
+// Fit only sheets to the visual viewport; the original core/audio renderer is untouched.
+const root=document.documentElement,vv=window.visualViewport;
+if(!vv)return;
+let frame=0;
+function fit(){
+ frame=0;
+ root.style.setProperty('--dev-vv-height',Math.round(vv.height)+'px');
+ root.style.setProperty('--dev-vv-width',Math.round(vv.width)+'px');
+ root.style.setProperty('--dev-vv-top',Math.round(vv.offsetTop)+'px');
+ root.style.setProperty('--dev-vv-left',Math.round(vv.offsetLeft)+'px');
+ const keyboard=window.innerHeight-vv.height>120;
+ document.body.classList.toggle('dev-keyboard',keyboard);
+ const active=document.activeElement;
+ if(!keyboard||!active?.matches('input:not([type=checkbox]),textarea,select,[contenteditable="true"]'))return;
+ const sheet=active.closest('#devHub .d-wrap,#stage .overlay.open .dial');if(!sheet)return;
+ const r=active.getBoundingClientRect(),b=sheet.getBoundingClientRect();
+ if(r.bottom>b.bottom-16||r.top<b.top+12)active.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function queue(){if(!frame)frame=requestAnimationFrame(fit)}
+vv.addEventListener('resize',queue);vv.addEventListener('scroll',queue);window.addEventListener('resize',queue);document.addEventListener('focusin',queue);document.addEventListener('focusout',queue);fit();
 })();
 </script>
 </body></html>
