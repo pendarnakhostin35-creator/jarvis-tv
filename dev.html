@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="jarvis-wrapper" content="4">
-<meta name="jarvis-release" content="0.9.5">
+<meta name="jarvis-release" content="0.9.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
-<title>J.A.R.V.I.S V0.9.5 — Unified Zero-Clutter HUD</title>
+<title>J.A.R.V.I.S V0.9.6 — Unified Zero-Clutter HUD</title>
 <style>
 :root{--cyan:#00f3ff;--amber:#ffaa00;--base:#000000;--accent:#00f3ff;--muted:rgba(0,243,255,.6);--line:rgba(0,243,255,.25);--dim:rgba(0,243,255,.055)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--base);color:var(--cyan);font-family:system-ui,-apple-system,sans-serif;color-scheme:dark}
@@ -237,13 +237,13 @@ body[data-agent=ChatGPT] #hudCanvas{filter:hue-rotate(-38deg)}body[data-agent=Cl
  body.phone #coreTrigger{width:78vw;height:78vw;max-width:490px;max-height:490px}
  .phone .overlay{padding:12px;position:fixed;inset:0}.phone .demand{width:100%;max-height:87dvh;padding:17px}.phone .panelhead h2{font-size:20px}.phone .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.phone .quick-grid button{font-size:13px;padding:7px}.phone .demand .agents{grid-template-columns:1fr 1fr}.phone #replyOverlay{padding:12px 12px max(18px,env(safe-area-inset-bottom))}.phone #replyOverlay .dial{width:100%}.phone #replyText{font-size:15px}.phone .weather-grid{grid-template-columns:1fr 1fr}.phone .weather-tile{padding:10px}
 }
-/* V0.9.5 — television voice-only mode; no interactive overlay. */
+/* V0.9.6 — television voice-only mode; no interactive overlay. */
 body.tv-voice-only .overlay,body.tv-voice-only #wakeIndicator,body.direct-voice .overlay{display:none!important}
 body.tv-voice-only #coreTrigger:focus-visible{outline:none!important}
 #voiceStatus{position:absolute;z-index:15;left:50%;bottom:5%;transform:translateX(-50%);width:max-content;max-width:85%;padding:0 12px;color:#b9f7ff;text-align:center;font:500 18px/1.5 system-ui,sans-serif;text-shadow:0 0 12px #000;pointer-events:none;overflow-wrap:anywhere;white-space:normal}
 #voiceStatus[hidden]{display:none!important}
 @media(orientation:portrait){#voiceStatus{bottom:max(6%,env(safe-area-inset-bottom));font-size:14px}}
-/* V0.9.5 — passive TV response layer, never an interactive dialog. */
+/* V0.9.6 — passive TV response layer, never an interactive dialog. */
 #brainState,#brainReply{display:none;pointer-events:none}
 body.tv-voice-only #brainState:not([hidden]){display:block;position:absolute;z-index:14;left:50%;top:77%;transform:translateX(-50%);color:#b8faff;font:600 17px/1.3 monospace;letter-spacing:.24em;text-shadow:0 0 12px #00bcd4;background:#000a;border-radius:10px;padding:7px 12px}
 body.tv-voice-only #brainReply:not([hidden]){display:block;position:absolute;z-index:16;left:50%;bottom:8%;transform:translateX(-50%);width:80%;max-width:720px;padding:16px 22px;border:1px solid #b5eaff33;border-radius:18px;background:#0a111be8;color:#effbff;font:500 23px/1.6 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;white-space:pre-line}
@@ -263,16 +263,37 @@ body[data-core-color=red] #hudCanvas{filter:hue-rotate(155deg)}
 @media(max-width:600px){#devHub{padding-inline:12px}#devHub .d-grid{grid-template-columns:1fr}#devHub .d-card{padding:14px}#devHub h1{font-size:20px}#devHub .d-head{align-items:flex-start}}
 </style>
 <style>#devHub[data-routine=night]{background:#030609;color:#a6b6c1}#devHub[data-routine=night] .d-card{background:#0a1018}#devHub #dModes button[aria-pressed=true]{border-color:#00cdda;color:#8cf7ff}#devHub #dPrintChecks label{display:flex;align-items:center;gap:10px;padding:7px 0}#devHub #dPrintChecks input{width:20px;height:20px;accent-color:#00cdda}</style>
+<style>
+#stage,body.phone #stage{width:100%!important;height:100%!important;height:100dvh!important;position:fixed!important;inset:0!important;transform:none!important;background:radial-gradient(ellipse at center,#08202d 0%,#040d17 42%,#02060c 75%,#000 100%)!important}
+#stage:before,#stage:after{display:none!important}#stage>.avatar-view,body.phone #stage>.avatar-view{width:min(110vw,116vh,960px)!important;height:auto!important;max-width:none!important;aspect-ratio:640/448!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important}
+#stage #hudCanvas{width:100%!important;height:100%!important;transition:none!important}
+#stage #coreTrigger,body.phone #stage #coreTrigger{width:min(78vw,68vh,570px)!important;height:min(78vw,68vh,570px)!important;max-width:none!important;max-height:none!important;top:50%!important;left:50%!important}
+#homeTitle{position:absolute;top:max(6vh,calc(env(safe-area-inset-top) + 16px));left:0;right:0;text-align:center;z-index:2;pointer-events:none;direction:ltr}
+#homeTitle h1{margin:0;font:700 clamp(22px,4vw,43px)/1.15 system-ui,sans-serif;letter-spacing:.18em;color:#bdf8ff;text-shadow:0 0 19px #00bbdc80}
+#homeTitle p{margin:6px 0 0;color:#7f9eae;font:500 clamp(11px,1.45vw,19px)/1.2 system-ui,sans-serif;letter-spacing:.13em}
+#homeControls{position:absolute;bottom:max(5vh,calc(env(safe-area-inset-bottom) + 9px));left:50%;transform:translateX(-50%);z-index:5;text-align:center;direction:ltr;width:max-content}
+#homePanels{min-height:44px;padding:7px 14px;border-radius:100px;clip-path:none;background:#0c202ccc;border:1px solid #78d9ee50;color:#a5cfdd;font:600 clamp(11px,1.2vw,16px) system-ui,sans-serif;letter-spacing:.06em}
+#homePanels:focus-visible{outline:2px solid #9af7ff}#homeSignal{margin:5px 0 0;min-height:1.2em;color:#7397a4;font:11px system-ui,sans-serif}
+body #stage .overlay.open,body.tv-voice-only #stage .overlay.open{display:flex!important;position:fixed;inset:0;max-height:100%;z-index:20}#stage .overlay .dial{max-width:calc(100vw - 28px);max-height:min(88vh,850px);max-height:min(88dvh,850px);overflow:auto}
+#stage #replyOverlay.open{z-index:21;padding-bottom:clamp(100px,19vh,220px)}
+#brainReply:not([hidden]){bottom:18%!important}#voiceStatus:not([hidden]){bottom:13%!important}#brainState:not([hidden]){top:75%!important}
+#devHub{z-index:40;overscroll-behavior:contain;background:#060c14f7!important}#devHub .d-head{position:sticky;top:0;z-index:3;background:#060c14;padding:8px 0}
+#devHub .d-card[hidden],#devHub [hidden]{display:none!important}#devHub .d-actions button{clip-path:none}#devHub #dDrawerNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#devHub #dDrawerNav button[aria-current=true]{border-color:#00d5e8;color:#a6faff}#devHub #dHistoryList{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;max-height:320px;overflow:auto}#devHub #dHistoryList li{padding:10px;border-bottom:1px solid #283e4a;white-space:pre-wrap;overflow-wrap:anywhere}
+#devHub #dClose{min-width:44px}#devHub .d-orb{display:none}#devHub .d-hero{display:block}
+@media(orientation:portrait){#stage>.avatar-view,body.phone #stage>.avatar-view{width:135vw!important}#stage #coreTrigger,body.phone #stage #coreTrigger{width:82vw!important;height:82vw!important}#homeTitle{top:max(8vh,calc(env(safe-area-inset-top) + 20px))}}
+@media(max-height:420px){#homeTitle{top:8px}#homeTitle h1{font-size:18px}#homeTitle p{font-size:10px}#homeControls{bottom:4px}#homeSignal{display:none}#homePanels{min-height:40px}}
+</style>
 </head>
 <body>
 <div id="stage">
 <canvas id="energyLinks" width="1280" height="720" aria-hidden="true"></canvas>
-<header class="header"><div class="brand">J.A.R.V.I.S<small>HOLOGRAPHIC INTERFACE / V0.9.5 LIVE</small></div><div class="header-actions"><span id="apiLabel" class="api-label">LOCAL MODE</span><button id="refreshButton" title="بررسی نسخه جدید">⟳ Refresh</button><button id="updateSource">آپدیت</button><button id="projectsButton">پروژه‌ها</button><button id="settings">تنظیمات اتصال</button><button id="exit">خروج</button></div></header>
+<header class="header"><div class="brand">J.A.R.V.I.S<small>HOLOGRAPHIC INTERFACE / V0.9.6 LIVE</small></div><div class="header-actions"><span id="apiLabel" class="api-label">LOCAL MODE</span><button id="refreshButton" title="بررسی نسخه جدید">⟳ Refresh</button><button id="updateSource">آپدیت</button><button id="projectsButton">پروژه‌ها</button><button id="settings">تنظیمات اتصال</button><button id="exit">خروج</button></div></header>
 <section class="hud time-panel"><h2 class="label">LOCAL TIME <small>TV CLOCK</small></h2><div class="clock" id="clock">--:--:--</div><div class="date" id="date">—</div><div class="weather"><div class="temp" id="temp">--°</div><div class="weather-desc" id="weatherDesc">آب‌وهوا در دسترس نیست<small>VANCOUVER · OPEN-METEO</small></div></div></section>
 <section class="hud sys-panel"><h2 class="label">SYSTEM TELEMETRY <small>ACTUAL</small></h2><div class="gauges"><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="cpuCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="cpu">--</strong><small>APP CPU</small></div><div class="gauge"><svg viewBox="0 0 100 84"><circle cx="50" cy="39" r="31" stroke="rgba(0,243,255,.17)" stroke-width="4" fill="none"/><circle id="ramCircle" cx="50" cy="39" r="31" stroke="#00f3ff" stroke-width="4" stroke-dasharray="0 195" stroke-linecap="round" fill="none" transform="rotate(-90 50 39)"/></svg><strong id="ram">--</strong><small>SYSTEM RAM</small></div></div><div class="network-info"><span id="network">NETWORK: UNKNOWN</span><span id="netLight">●</span></div><svg class="spark" viewBox="0 0 234 24" preserveAspectRatio="none"><path d="M0 23H234" stroke="rgba(0,243,255,.2)"/><polyline id="sparkline" points=""/></svg></section>
 <section class="hud agent-panel"><h2 class="label">AGENT MATRIX <small>SELECT</small></h2><div class="agents" id="agentList"></div><p class="agent-footer" id="agentFooter">چهار پروفایل محلی؛ مغز آنلاین متصل نیست.</p></section>
 <section class="hud terminal"><h2 class="label">LIVE TERMINAL <small id="terminalTarget">JARVIS</small></h2><div class="log" id="log" role="log" aria-live="polite"></div><form class="compose" id="commandForm"><input id="command" placeholder="پیام یا فرمان..." maxlength="800" required><button type="submit">SEND</button></form></section>
-<div class="avatar-view" aria-hidden="true"><canvas id="hudCanvas" width="640" height="448" aria-hidden="true"></canvas><div class="avatar-caption" id="avatarCaption">NEURAL PARTICLE CORE · STANDBY</div></div>
+<div id="homeTitle"><h1>J.A.R.V.I.S</h1><p>PENDAR EDITION • V0.9.6</p></div><div id="homeControls"><button id="homePanels" aria-controls="devHub" aria-expanded="false">••• PANELS / پنل‌ها</button><p id="homeSignal" aria-live="polite">آماده دریافت فرمان</p></div><div class="avatar-view" aria-hidden="true"><canvas id="hudCanvas" width="640" height="448" aria-hidden="true"></canvas><div class="avatar-caption" id="avatarCaption">NEURAL PARTICLE CORE · STANDBY</div></div>
 <button id="coreTrigger" aria-label="فعال کردن جارویس و باز کردن فرمان‌ها" title="Activate JARVIS"></button><button id="wakeIndicator" hidden>● میکروفون فعال · توقف</button><div class="core-text"><div class="core-title" id="coreTitle">J.A.R.V.I.S</div><div class="core-state" id="coreState">● STANDBY</div><div class="core-detail" id="coreDetail">آماده فرمان‌های قطعی محلی</div></div>
 <div class="core-controls"><button id="mic">🎙 گوش دادن</button><button id="voice">صدا: روشن</button><button id="voiceLang">FA / فارسی</button></div>
 <footer class="footer"><span>PENDAR EDITION // LOCAL WORKSPACE</span><span id="notice" role="status">برای ساخت اسکریپت یا ذخیره ایده، فرمان وارد کنید.</span></footer>
@@ -289,7 +310,7 @@ body[data-core-color=red] #hudCanvas{filter:hue-rotate(155deg)}
 </div></div>
 <div class="overlay" id="commandOverlay" role="dialog" aria-modal="true" aria-labelledby="commandHeading"><div class="dial demand"><div class="panelhead"><h2 id="commandHeading">فرمان جارویس</h2><button data-close="commandOverlay">✕</button></div><div id="commandMount"></div><div class="quick-grid"><button id="qMic">🎙 گوش دادن</button><button id="qWeather">آب‌وهوا</button><button id="qAgents">ایجنت‌ها</button><button id="qProjects">پروژه‌ها</button><button id="qMusic">موسیقی</button><button id="qMissions">ماموریت‌ها</button><button id="qCamera">دوربین</button><button id="qSystem">تنظیمات سیستم</button><button id="qHelp">راهنما</button></div><p id="commandHint" role="status">فرمان را بگویید یا با کیبورد گوشی تایپ کنید.</p></div></div>
 <div class="overlay" id="agentOverlay" role="dialog" aria-modal="true" aria-labelledby="agentsHeading"><div class="dial demand"><div class="panelhead"><h2 id="agentsHeading">Agent Matrix</h2><button data-close="agentOverlay">✕</button></div><div id="agentMount"></div><p>انتخاب شخصیت و رنگ هسته؛ چهار پروفایل از یک مغز آنلاین استفاده می‌کنند.</p></div></div>
-<div class="overlay" id="systemOverlay" role="dialog" aria-modal="true" aria-labelledby="systemHeading"><div class="dial demand"><div class="panelhead"><h2 id="systemHeading">تنظیمات سیستم</h2><button data-close="systemOverlay">✕</button></div><p>JARVIS V0.9.5 · <span id="systemMode">LOCAL MODE</span></p><div id="systemMount" class="quick-grid"></div><p id="systemMetrics"></p><hr class="voice-divider"><h2 class="voice-heading">صدا و زبان</h2>
+<div class="overlay" id="systemOverlay" role="dialog" aria-modal="true" aria-labelledby="systemHeading"><div class="dial demand"><div class="panelhead"><h2 id="systemHeading">تنظیمات سیستم</h2><button data-close="systemOverlay">✕</button></div><p>JARVIS V0.9.6 · <span id="systemMode">LOCAL MODE</span></p><div id="systemMount" class="quick-grid"></div><p id="systemMetrics"></p><hr class="voice-divider"><h2 class="voice-heading">صدا و زبان</h2>
 <label for="voiceStyle">سبک صدا</label><select id="voiceStyle"><option value="deep">صدای بم (مردانه در صورت وجود)</option><option value="standard">صدای استاندارد</option></select>
 <label for="speechLanguage">زبان پاسخ صوتی</label><select id="speechLanguage"><option value="auto">همان زبان فرمان</option><option value="fa">فارسی</option><option value="en">English</option></select>
 <label for="voiceChoice">صدای موجود روی دستگاه</label><select id="voiceChoice"><option value="">انتخاب خودکار</option></select>
@@ -348,7 +369,7 @@ const requestMap=new Map();
 function note(t){$('notice').textContent=t;if($('commandOverlay')?.classList.contains('open'))$('commandHint').textContent=t;if($('systemOverlay')?.classList.contains('open'))$('systemStatus').textContent=t}
 function setMode(m,detail){mode=m;brainState(m);if($('qMic'))$('qMic').textContent=m==='listening'?'■ توقف میکروفون':'🎙 گوش دادن';if(m==='listening'&&$('commandHint'))$('commandHint').textContent='میکروفون فعال است؛ فرمان را بگویید.';let status={standby:'STANDBY',processing:'PROCESSING',listening:'LISTENING',speaking:'SPEAKING',warning:'CHECK CONNECTION'};let color=(m==='processing'||m==='warning')?AM:AC;document.body.dataset.mode=m;document.documentElement.style.setProperty('--accent',color);$('coreState').textContent='● '+status[m];$('coreDetail').textContent=detail||({standby:connected?'آماده دریافت فرمان':'آماده فرمان‌های قطعی محلی',processing:'در حال پردازش فرمان',listening:'میکروفون فعال',speaking:'در حال پخش پاسخ',warning:'اتصال یا فرمان نیاز به بررسی دارد'})[m]}
 function beep(kind='click'){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';let t=audioCtx.currentTime;o.frequency.setValueAtTime(kind==='listen'?540:kind==='ok'?720:330,t);o.frequency.exponentialRampToValueAtTime(kind==='listen'?920:kind==='ok'?520:460,t+.09);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.13)}catch{}}
-document.addEventListener('click',e=>{if(e.target.closest('button'))beep()});
+// No synthetic click sounds in the minimal DEV shell.
 function scale(){let w=window.innerWidth,h=window.innerHeight;const portrait=!native&&matchMedia('(orientation:portrait)').matches;document.body.classList.toggle('phone',portrait);document.documentElement.classList.toggle('phone',portrait);if(portrait){$('stage').style.transform='none';return}if(window.visualViewport){w=Math.min(w,visualViewport.width);h=Math.min(h,visualViewport.height)}let k=Math.min(w/1280,h/720);$('stage').style.transform='translate('+((w-1280*k)/2)+'px,'+((h-720*k)/2)+'px) scale('+k+')'}
 window.addEventListener('resize',scale);window.visualViewport?.addEventListener('resize',scale);scale();
 function agents(){let box=$('agentList'),old=document.activeElement?.dataset?.agent;box.replaceChildren();ROLE.forEach((r,i)=>{let enabled=connected&&supportedAgents.includes(r.id),b=document.createElement('button');b.className='agent'+(i===selected?' selected':'')+'';b.dataset.agent=r.id;let icon=document.createElement('span');icon.className='icon';icon.textContent=r.icon;let t=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('small');name.textContent=r.id;sub.textContent=enabled?'ONLINE · '+r.role:r.role+' · LOCAL';t.append(name,sub);b.append(icon,t);b.onclick=()=>{if(busy||mode==='listening'||mode==='speaking'){note('ابتدا پردازش یا گفتار جاری را متوقف کنید.');return}selected=i;$('terminalTarget').textContent=r.id.toUpperCase();$('coreTitle').textContent=r.id==='Jarvis'?'J.A.R.V.I.S':r.id.toUpperCase();setMode('standby',enabled?'آماده دریافت فرمان': 'پروفایل محلی انتخاب شد');agents();refreshVoiceInfo();document.body.dataset.agent=r.id;delete document.body.dataset.coreColor;hidePanel('agentOverlay');announce('پروفایل '+r.id+' انتخاب شد.',r.id+' selected.',false)};box.append(b)});if(old){[...box.children].find(b=>b.dataset.agent===old)?.focus({preventScroll:true})}}
@@ -401,7 +422,7 @@ async function send(t){t=String(t||'').trim().slice(0,1600);if(!t||busy||connect
  busy=true;const r=ROLE[selected],language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();setMode('processing');try{const body={message:t,agent:r.id,history:brainHistory.slice(-8),systemPrompt:r.systemPrompt,language};const d=await bounded(bridgeRequest('POST',endpoint+'/api/chat',sessionToken,body),12000);if(!d||d.safe!==true||typeof d.text!=='string'||!d.text.trim())throw Error('Invalid safe response');const reply=d.text.trim().slice(0,5000);rememberExchange(t,reply);answer094(t,reply,null,true)}catch{resetBrain();offline094()}finally{busy=false}
 }
 $('commandForm').onsubmit=e=>{e.preventDefault();send($('command').value)};
-// V0.9.5 — supported speech routes only; no undocumented streaming URL or key.
+// V0.9.6 — supported speech routes only; no undocumented streaming URL or key.
 let voiceStyle='deep',speechLanguage='auto',chosenVoice='',englishFallback=false,speechJob=null,speechWatch=0;
 try{voiceStyle=localStorage.getItem('jarvis-voice-style')==='standard'?'standard':'deep';const pref=localStorage.getItem('jarvis-speech-language');speechLanguage=['auto','fa','en'].includes(pref)?pref:'auto';chosenVoice=localStorage.getItem('jarvis-voice-choice')||'';englishFallback=false}catch{}
 function saveVoicePrefs(){try{localStorage.setItem('jarvis-voice-style',voiceStyle);localStorage.setItem('jarvis-speech-language',speechLanguage);localStorage.setItem('jarvis-voice-choice',chosenVoice);localStorage.setItem('jarvis-english-fallback',String(englishFallback))}catch{}}
@@ -462,15 +483,28 @@ $('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').textContent=voiceOn?'صدا:
 $('voiceLang').onclick=()=>{if(mode==='listening')stopListen();lang=lang==='fa-IR'?'en-US':'fa-IR';$('voiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';refreshVoiceInfo();try{localStorage.setItem('jarvis-voice-lang',lang)}catch{}};
 try{voiceOn=localStorage.getItem('jarvis-voice-enabled')!=='false';lang=localStorage.getItem('jarvis-voice-lang')==='en-US'?'en-US':'fa-IR';$('voice').textContent=voiceOn?'صدا: روشن':'صدا: خاموش';$('voiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English'}catch{}
 
-let recognition=null;
+let recognition=null,micSource=null;
+async function attachMicLevel(run){
+ if(!navigator.mediaDevices?.getUserMedia)return;
+ let stream=null;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')await audioCtx.resume();
+  if(run!==listenGeneration||mode!=='listening')return;
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  if(run!==listenGeneration||mode!=='listening'){stream.getTracks().forEach(t=>t.stop());return}
+  const source=audioCtx.createMediaStreamSource(stream),analyser=audioCtx.createAnalyser();analyser.fftSize=512;source.connect(analyser);
+  capture=stream;micSource=source;micAnalyser=analyser;actualSignal=true;speechSource='MIC RMS · REAL LEVEL';
+ }catch{stream?.getTracks().forEach(t=>t.stop())}
+}
 function acceptTranscript(t){t=String(t||'').trim().slice(0,800);const cleaned=t.replace(/^(?:hey\s+)?(?:jarvis|جارویس)\s*[,،:：-]?\s*/i,'').trim();if(!cleaned){if(voiceOnly())voiceStatus('فرمانی تشخیص داده نشد؛ دوباره OK بزنید.');else{showPanel('commandOverlay');note('فرمان خود را بگویید یا تایپ کنید.')}return}$('command').value=cleaned;addLine('VOICE INPUT',cleaned,'mine');if(voiceOnly()){send(cleaned);return}if(connected){showPanel('commandOverlay');note('برای تأیید ارسال فرمان، SEND را بزنید.')}else send(cleaned)}
 async function startListen(){if(busy||connecting)return;if(mode==='speaking')stopVoice();if(mode==='listening'){stopListen();if(voiceOnly())voiceStatus('گوش دادن متوقف شد.');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!native&&!SR){listenFailed('تشخیص گفتار این دستگاه در دسترس نیست.');return}if(native&&typeof AndroidTV.listen!=='function'){listenFailed('میکروفون بومی در دسترس نیست.');return}
-const run=++listenGeneration;nativeSamples=[];lastAudioAt=0;actualSignal=false;speechSource='';setMode('listening','برای گفتن فرمان صحبت کنید');$('mic').textContent='■ توقف';if(tvVoiceMode){$('voiceStatus').hidden=true}else if(voiceOnly())voiceStatus('در انتظار فرمان صوتی…',0);beep('listen');
+const run=++listenGeneration;nativeSamples=[];lastAudioAt=0;actualSignal=false;speechSource='';setMode('listening','برای گفتن فرمان صحبت کنید');$('mic').textContent='■ توقف';if(tvVoiceMode){$('voiceStatus').hidden=true}else if(voiceOnly())voiceStatus('در انتظار فرمان صوتی…',0);
 if(native){try{AndroidTV.listen(lang);if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد؛ دوباره OK بزنید.')},45000)}catch{listenFailed('میکروفون در دسترس نیست.')}return}
-if(!tvVoiceMode&&!window.confirm('برای تشخیص فرمان، مرورگر ممکن است صدا را به سرویس گفتار سیستم ارسال کند. ادامه می‌دهید؟')){stopListen();if(voiceOnly())voiceStatus('میکروفون فعال نشد.');return}
-try{recognition=new SR();recognition.lang=lang;recognition.interimResults=true;recognition.continuous=false;recognition.onresult=e=>{if(run!==listenGeneration||mode!=='listening')return;let t=Array.from(e.results).map(x=>x[0].transcript).join(' ').slice(0,800);if(!voiceOnly())$('command').value=t;if(e.results[e.results.length-1].isFinal){stopListen();acceptTranscript(t)}};recognition.onerror=e=>{if(run!==listenGeneration)return;listenFailed(e.error==='not-allowed'?'مجوز میکروفون داده نشد.':e.error==='no-speech'?'فرمانی تشخیص داده نشد.':'تشخیص گفتار در دسترس نیست.')};recognition.onend=()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی تشخیص داده نشد.')};recognition.start();if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد.')},18000);
+if(!window.confirm('برای تشخیص فرمان، مرورگر ممکن است صدا را به سرویس گفتار سیستم ارسال کند. ادامه می‌دهید؟')){stopListen();if(voiceOnly())voiceStatus('میکروفون فعال نشد.');return}
+try{recognition=new SR();recognition.lang=lang;recognition.interimResults=true;recognition.continuous=false;recognition.onresult=e=>{if(run!==listenGeneration||mode!=='listening')return;let t=Array.from(e.results).map(x=>x[0].transcript).join(' ').slice(0,800);if(!voiceOnly())$('command').value=t;if(e.results[e.results.length-1].isFinal){stopListen();acceptTranscript(t)}};recognition.onerror=e=>{if(run!==listenGeneration)return;listenFailed(e.error==='not-allowed'?'مجوز میکروفون داده نشد.':e.error==='no-speech'?'فرمانی تشخیص داده نشد.':'تشخیص گفتار در دسترس نیست.')};recognition.onend=()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی تشخیص داده نشد.')};recognition.start();void attachMicLevel(run);if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد.')},18000);
 }catch{listenFailed('تشخیص گفتار در دسترس نیست.')}}
-function stopListen(){++listenGeneration;clearTimeout(listenTimer);if(mode==='listening')setMode('standby');if(native){try{AndroidTV.stopListening()}catch{}}else{let old=recognition;recognition=null;try{old?.abort()}catch{}capture?.getTracks().forEach(t=>t.stop());capture=null;micAnalyser=null}actualSignal=false;speechSource='';$('mic').textContent='🎙 گوش دادن'}
+function stopListen(){++listenGeneration;clearTimeout(listenTimer);if(mode==='listening')setMode('standby');if(native){try{AndroidTV.stopListening()}catch{}}else{let old=recognition;recognition=null;try{old?.abort()}catch{}capture?.getTracks().forEach(t=>t.stop());capture=null;try{micSource?.disconnect()}catch{}micSource=null;micAnalyser=null}actualSignal=false;speechSource='';$('mic').textContent='🎙 گوش دادن'}
 $('mic').onclick=startListen;
 window.tvTranscript=t=>{if(mode!=='listening')return;stopListen();acceptTranscript(t)};
 window.tvNote=t=>{note(t);if(mode==='listening'){listenFailed(String(t||'تشخیص گفتار در دسترس نیست.').replace(/\s*\(کد \d+\)/g,''))}else if(mode==='speaking'){if(spokenMode==='native'&&speechJob)failSpeechRoute(generation);else if(!speechJob)finishSpeech(generation,String(t||'پخش صوتی در دسترس نیست.'))}else if(voiceOnly())voiceStatus(t)};
@@ -497,8 +531,8 @@ const coreGold=Array.from({length:620},(_,i)=>{const p=coreUnit(i,620);return{..
 const coreDust=Array.from({length:120},()=>({a:coreRandom()*CTAU,b:coreRandom()*CTAU,r:176+65*coreRandom(),size:coreRandom()}));
 const coreFilaments=Array.from({length:18},(_,j)=>({angle:j*CTAU/18,phase:coreRandom()*CTAU,tilt:.55+.4*coreRandom()}));
 const pointBins=Array.from({length:9},()=>[]),goldBins=Array.from({length:7},()=>[]);
-const waveArray=new Uint8Array(256);
-function coreAudioLevel(){if(micAnalyser&&mode==='listening'){micAnalyser.getByteTimeDomainData(waveArray);let sum=0;for(let i=0;i<waveArray.length;i++){const v=(waveArray[i]-128)/128;sum+=v*v}return Math.min(1,Math.sqrt(sum/waveArray.length)*3.4)}if(actualSignal&&nativeSamples.length)return nativeSamples[nativeSamples.length-1]*Math.exp(-Math.max(0,performance.now()-lastAudioAt-160)/260);return 0}
+const waveArray=new Uint8Array(512);
+function coreAudioLevel(){if(micAnalyser&&mode==='listening'){micAnalyser.getByteTimeDomainData(waveArray);let sum=0;for(let i=0;i<waveArray.length;i++){const v=(waveArray[i]-128)/128;sum+=v*v}return Math.min(1,Math.max(0,Math.sqrt(sum/waveArray.length)-.012)*4.6)}if(actualSignal&&nativeSamples.length)return nativeSamples[nativeSamples.length-1]*Math.exp(-Math.max(0,performance.now()-lastAudioAt-160)/260);return 0}
 function coreRotation(t){return{c:Math.cos(t*.18),s:Math.sin(t*.18),ct:Math.cos(.20+Math.sin(t*.31)*.13),st:Math.sin(.20+Math.sin(t*.31)*.13)}}
 function coreProject(x,y,z,r,rot){let xx=x*rot.c+z*rot.s,zz=z*rot.c-x*rot.s,yy=y*rot.ct-zz*rot.st;zz=y*rot.st+zz*rot.ct;const perspective=4.8/(4.8-zz);return{x:CCX+xx*r*perspective,y:CCY-yy*r*perspective,z:zz,k:perspective}}
 function coreWave(p,t,power){return 1+.055*Math.sin(p.y*12+p.a*3-t*2.4)+.032*Math.sin(p.a*7+p.y*5+t*1.6)+power*(.115+.10*Math.sin(p.y*13-t*7+p.a*2))}
@@ -511,7 +545,7 @@ for(const p of coreDust){let a=p.a+t*.03,x=CCX+Math.cos(a)*p.r,y=CCY+Math.sin(a)
 if(power>.06){for(let j=0;j<3;j++){let phase=(t*.65+j/3)%1,r=34+phase*160;coreCircle(c,CCX,CCY,r,'rgba(255,170,0,'+((1-phase)*power*.30)+')',.8)}}
 }
 function coreFilamentPass(t,power,rot,front){const c=coreCtx;for(let j=0;j<coreFilaments.length;j+=coreQuality){const f=coreFilaments[j];c.beginPath();let last=null;for(let i=0;i<=70;i++){let lat=-Math.PI/2+Math.PI*i/70,az=f.angle+lat*1.55+Math.sin(lat*3.7+t*.7+f.phase)*.26,py=Math.sin(lat),rr=Math.cos(lat),p={x:rr*Math.cos(az),y:py,z:rr*Math.sin(az),a:az};let w=coreWave(p,t,power),q=coreProject(p.x*w,p.y*w,p.z*w,171,rot);if((q.z>=0)===front){if(last)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);last=q}else last=null}
-c.strokeStyle=front?'rgba(0,243,255,.48)':'rgba(0,243,255,.10)';c.lineWidth=front?1.05:.65;c.stroke()}}
+c.strokeStyle=front?(j%5===0?'rgba(255,190,85,.75)':'rgba(83,229,255,.57)'):'rgba(0,243,255,.13)';c.lineWidth=front?1.05:.65;c.stroke()}}
 function corePaintPoints(bins,gold=false){const c=coreCtx;for(let bin=0;bin<bins.length;bin++){const list=bins[bin];c.beginPath();for(let j=0;j<list.length;j+=3){const s=list[j+2];c.rect(list[j]-s/2,list[j+1]-s/2,s,s)}c.fillStyle=gold?'rgba(255,'+(157+bin*13)+','+(22+bin*18)+','+(.17+bin*.115)+')':'rgba('+(bin*8)+',243,255,'+(.12+bin*.105)+')';c.fill()}}
 function coreDrawSphere(t,power){const c=coreCtx,rot=coreRotation(t);coreBackdrop(t,power);coreFilamentPass(t,power,rot,false);
 for(const a of pointBins)a.length=0;
@@ -522,7 +556,7 @@ let gr=35+power*17,halo=c.createRadialGradient(CCX,CCY,2,CCX,CCY,gr*2.15);halo.a
 for(const a of goldBins)a.length=0;const grRot=coreRotation(-t*1.9);
 for(let i=0;i<coreGold.length;i+=coreQuality){const p=coreGold[i];let w=p.layer*(1+.12*Math.sin(p.phase+t*2)+power*.15),q=coreProject(p.x*w,p.y*w,p.z*w,gr,grRot),bin=Math.max(0,Math.min(6,Math.floor((q.z+1.2)*2.9)));goldBins[bin].push(q.x,q.y,p.size*q.k)}
 corePaintPoints(goldBins,true);coreCircle(c,CCX,CCY,gr*1.15,'rgba(255,170,0,.38)',.9);
-for(let j=0;j<3;j++){const a=t*.12+j*Math.PI/3;c.save();c.translate(CCX,CCY);c.rotate(a);c.beginPath();c.ellipse(0,0,185+7*j,86+19*j,0,0,CTAU);c.strokeStyle=j===1?'rgba(255,170,0,.32)':'rgba(0,243,255,.26)';c.lineWidth=1.05;c.stroke();c.restore()}coreFilamentPass(t,power,rot,true);corePaintPoints(pointBins.map((p,i)=>i<4?[]:p));
+for(let j=0;j<3;j++){const a=t*.12+j*Math.PI/3;c.save();c.translate(CCX,CCY);c.rotate(a);c.beginPath();c.ellipse(0,0,185+7*j,86+19*j,0,0,CTAU);c.strokeStyle=j===1?'rgba(255,192,83,.85)':'rgba(109,238,255,.65)';c.lineWidth=1.35;c.stroke();c.restore()}coreFilamentPass(t,power,rot,true);corePaintPoints(pointBins.map((p,i)=>i<4?[]:p));
 }
 function coreUpdateLinks(){const stage=$('stage'),r=stage.getBoundingClientRect(),k=r.width/1280;if(!k)return;coreLinkStarts=[...$('agentList').children].map(el=>{const q=el.getBoundingClientRect();return{x:(q.right-r.left)/k,y:(q.top+q.height/2-r.top)/k}})}
 function coreDrawLinks(t){const c=linkCtx;c.clearRect(0,0,1280,720);if(document.body.classList.contains('phone'))return;if(!coreLinkStarts.length||t-lastLinkLayout>1){coreUpdateLinks();lastLinkLayout=t}
@@ -530,7 +564,18 @@ const ends=[{x:533,y:202},{x:466,y:274},{x:466,y:375},{x:536,y:456}];coreLinkSta
 c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x1,y1,x2,y2,x3,y3);c.lineWidth=active?2.3:1.15;c.strokeStyle=active?'rgba(0,243,255,.78)':'rgba(0,243,255,.49)';c.stroke();
 for(let j=0;j<3;j++){let u=(t*(active?.31:.20)+j/3+i*.12)%1,v=1-u,x=v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,y=v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3;c.fillStyle=active?'#c1fdff':'rgba(0,243,255,.78)';c.beginPath();c.arc(x,y,active?2.1:1.35,0,CTAU);c.fill()}
 c.fillStyle=active?'#b8ffff':'#00b8c4';c.beginPath();c.arc(x3,y3,active?3.2:2.1,0,CTAU);c.fill();coreCircle(c,x3,y3,active?6:4,'rgba(0,243,255,.35)',.8)})}
-function coreFrame(now){requestAnimationFrame(coreFrame);if(document.hidden||now-coreLast<(coreReduced?240:coreQuality>1?30:15))return;coreLast=now;const drawStart=performance.now();const t=coreReduced?0:(now-coreStart)/1000,active=mode==='listening'||mode==='speaking',audio=actualSignal?coreAudioLevel():0,target=active?(actualSignal?.14+audio*.86:mode==='speaking'&&spokenMode==='web'&&speechBoundaryAt?.13+.70*Math.exp(-Math.max(0,now-speechBoundaryAt)/210):.22+.23*(1+Math.sin(t*5))/2):mode==='processing'?.12+.10*(1+Math.sin(t*2))/2:.025;energy+=(target-energy)*(target>energy?.35:.16);if(!coreCtx)return;coreDrawSphere(t,energy);const dt=performance.now()-drawStart;coreAvg=coreAvg*.95+dt*.05;if(++coreBudget%90===0){if(coreAvg>13)coreQuality=Math.min(4,coreQuality+1);else if(coreAvg<6)coreQuality=Math.max(1,coreQuality-1)}const label=active?(actualSignal?speechSource:mode==='speaking'&&spokenMode==='web'&&speechBoundaryAt?'SPEECH TIMING · ESTIMATED':'ANIMATED PULSE · NO AUDIO SIGNAL'):'NEURAL PARTICLE CORE · '+(mode==='processing'?'PROCESSING':'STANDBY');if($('avatarCaption').textContent!==label)$('avatarCaption').textContent=label}
+let corePainted=false,previousLevel=-1;
+function coreFrame(now){
+ requestAnimationFrame(coreFrame);if(document.hidden||!coreCtx||now-coreLast<33)return;coreLast=now;
+ const level=(mode==='listening'||mode==='speaking')&&actualSignal?coreAudioLevel():0;
+ // Only measured amplitude controls geometry; no clock-driven phase or residual animation.
+ const power=level>.025?Math.min(1,level):0;
+ if(corePainted&&Math.abs(power-previousLevel)<.006&&!(power===0&&previousLevel!==0))return;
+ corePainted=true;previousLevel=power;energy=power;
+ coreDrawSphere(coreReduced?0:power*.36,coreReduced?0:power);
+ const label=power>0?speechSource:mode==='speaking'&&spokenMode==='web'?'TTS · NO ACCESSIBLE AUDIO SIGNAL':'STANDBY';
+ if($('avatarCaption').textContent!==label)$('avatarCaption').textContent=label;
+}
 requestAnimationFrame(coreFrame);
 
 
@@ -652,7 +697,7 @@ let replyTimer=0,weatherTimer=0,weatherEpoch=0,weatherPinned=false,cameraStream=
 const bounded=(promise,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('timeout')),ms);Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})});
 function activePanel(){return document.querySelector('.overlay.open')}
 function hidePanel(id,restore=true){const o=$(id);if(!o?.classList.contains('open'))return true;if(id==='commandOverlay'&&mode==='listening')stopListen();if(id==='cameraOverlay')cameraOff();if(id==='weatherOverlay'){clearTimeout(weatherTimer);++weatherEpoch}if(id==='replyOverlay')clearTimeout(replyTimer);o.classList.remove('open');if(restore&&!activePanel())$('coreTrigger').focus({preventScroll:true});return true}
-function showPanel(id){if(voiceOnly())return false;const old=activePanel();if(old?.id===id)return true;if(old?.id==='projectsOverlay'&&!wsCanLeave())return false;if(old)hidePanel(old.id,false);stopWake();const el=$(id);el.classList.add('open');const focus=id==='commandOverlay'?$('qMic'):el.querySelector('button,input,select,a[href]');focus?.focus({preventScroll:true});return true}
+function showPanel(id){if(directVoiceSession&&!tvVoiceMode)return false;const old=activePanel();if(old?.id===id)return true;if(old?.id==='projectsOverlay'&&!wsCanLeave())return false;if(old)hidePanel(old.id,false);stopWake();const el=$(id);el.classList.add('open');const focus=id==='commandOverlay'?$('qMic'):el.querySelector('button,input,select,a[href]');focus?.focus({preventScroll:true});return true}
 function showReply(text,ms=8000){if(tvVoiceMode){showTVReply(text,ms);return}if(voiceOnly()){voiceStatus(text,Math.min(ms,6500));return}if(activePanel()&&activePanel().id!=='replyOverlay')return;clearTimeout(replyTimer);$('replyText').textContent=String(text);$('replyOverlay').classList.add('open');replyTimer=setTimeout(()=>hidePanel('replyOverlay'),ms)}
 function announce(fa,en,display=true){if(display)showReply(fa);note(fa);if(voiceOn){if(mode==='speaking')stopVoice();speakPreferred(fa,en,ROLE[selected].id)}}
 function normalize09(t){return t.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').replace(/^\s*(?:hey\s+)?(?:جارویس|jarvis)[،,:： ]+/i,'').replace(/[؟?!\.]+$/,'').trim()}
@@ -697,7 +742,7 @@ $('missionTravel').onclick=()=>setMission('travel');$('missionShop').onclick=()=
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopWake();cameraOff();++weatherEpoch;if(mode==='listening'){stopListen();if(voiceOnly())voiceStatus('',1)}}});
 window.addEventListener('pagehide',()=>{stopWake();cameraOff()});
 window.addEventListener('error',()=>{if(voiceOnly()&&mode==='listening')listenFailed('تشخیص گفتار در دسترس نیست.');else if(mode==='processing'){setMode('standby');if(voiceOnly())voiceStatus('فرمان کامل نشد.')}});
-document.addEventListener('keydown',e=>{const remote=['OK','Select','Accept','DPAD_CENTER','DPadCenter'].includes(e.key)||(e.keyCode===23)||(tvVoiceMode&&e.keyCode===66);const enter=e.key==='Enter'||e.keyCode===13;const core=document.activeElement===$('coreTrigger')||document.activeElement===document.body;if(remote||(enter&&tvVoiceMode)){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(remote&&!tvVoiceMode)enableTV();if(performance.now()-lastRemoteAt<450)return;lastRemoteAt=performance.now();enterVoiceCore();return}if(e.key==='Escape'&&!activePanel()){stopWake();if(voiceOnly()&&mode==='listening'){stopListen();voiceStatus('',1)}}},true);
+document.addEventListener('keydown',e=>{const remote=['OK','Select','Accept','DPAD_CENTER','DPadCenter'].includes(e.key)||(e.keyCode===23)||(tvVoiceMode&&e.keyCode===66);const enter=e.key==='Enter'||e.keyCode===13;const core=document.activeElement===$('coreTrigger')||document.activeElement===document.body;if(remote||(enter&&tvVoiceMode)){if(!core){if(remote&&document.activeElement?.matches("button")){e.preventDefault();document.activeElement.click()}return}e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(remote&&!tvVoiceMode)enableTV();if(performance.now()-lastRemoteAt<450)return;lastRemoteAt=performance.now();enterVoiceCore();return}if(e.key==='Escape'&&!activePanel()){stopWake();if(voiceOnly()&&mode==='listening'){stopListen();voiceStatus('',1)}}},true);
 $('coreTrigger').focus({preventScroll:true});}
 
 updateAPI(false);refreshVoiceInfo();setMode('standby');init09();
@@ -710,9 +755,10 @@ window.jarvisMayRefresh=()=>!busy&&!connecting&&mode!=='listening'&&mode!=='spea
 if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 </script>
 <main id="devHub" hidden aria-label="مرکز کنترل جارویس"><div class="d-wrap">
-<header class="d-head"><div><h1>J.A.R.V.I.S</h1><span class="d-tag">PENDAR EDITION · DEV</span></div><span id="dVersion" class="d-tag"></span></header>
-<section class="d-card d-hero"><div class="d-orb" aria-hidden="true"></div><div><h2>مرکز فرمان</h2><p id="dRuntime">حالت محلی</p><div class="d-actions"><button id="dCommand" class="d-primary">فرمان / تایپ</button><button id="dSettings">تنظیمات</button><button id="dAgents">ایجنت‌ها</button></div></div></section>
-<section class="d-card" id="dVoice"><h2>فرمان صوتی</h2><div class="d-actions"><button id="dMic" class="d-primary" style="min-height:70px;flex:1;font-size:18px">🎙 شروع گفتار</button><button id="dMute" aria-pressed="false">بی‌صدا</button><button id="dVoiceLang">FA / فارسی</button></div><p id="dVoiceStatus" role="status"></p><p class="d-muted">تشخیص گفتار و صدای فارسی به پشتیبانی مرورگر و دستگاه وابسته است. برای تایپ از فرمان / تایپ استفاده کن.</p></section>
+<header class="d-head"><div><h1>J.A.R.V.I.S</h1><span id="dVersion" class="d-tag"></span></div><button id="dClose" aria-label="بستن پنل‌ها">✕</button></header>
+<nav id="dDrawerNav" aria-label="پنل‌ها"><button data-dpanel="dHome">فرمان و تنظیمات</button><button data-dpanel="dVoice">صدا</button><button data-dpanel="dMemory">حافظه / JSON</button><button data-dpanel="dHardware">سخت‌افزار</button><button data-dpanel="dRoutines">روتین‌ها / چاپ</button><button data-dpanel="dAgentCenter">ایجنت‌ها</button><button data-dpanel="dUpdates">آپدیت</button><button data-dpanel="dHistory">تاریخچه فرمان</button></nav>
+<section class="d-card d-hero" id="dHome"><div class="d-orb" aria-hidden="true"></div><div><h2>مرکز فرمان</h2><p id="dRuntime">حالت محلی</p><div class="d-actions"><button id="dCommand" class="d-primary">فرمان / تایپ</button><button id="dSettings">تنظیمات</button><button id="dAgents">ایجنت‌ها</button></div></div></section>
+<section class="d-card" id="dVoice"><h2>فرمان صوتی</h2><div class="d-actions"><button id="dMic" class="d-primary" style="min-height:70px;flex:1;font-size:18px">🎙 شروع گفتار</button><button id="dMute" aria-pressed="false">بی‌صدا</button><button id="dVoiceLang">FA / فارسی</button></div><p id="dVoiceStatus" role="status"></p><p class="d-muted">تشخیص گفتار و صدای فارسی به دستگاه وابسته است. هسته فقط با سطح واقعی میکروفون یا صوت قابل اندازه‌گیری حرکت می‌کند؛ صدای ترکیبی مرورگر بدون سیگنال قابل دریافت ثابت می‌ماند.</p></section>
 <section class="d-card" id="dMemory"><h2>حافظه پروژه</h2><div class="d-grid"><div class="d-field"><label for="dProject">نام پروژه</label><input id="dProject" maxlength="120" placeholder="نام پروژه"></div><div class="d-field"><label for="dProgress">وضعیت پروژه</label><input id="dProgress" maxlength="500" placeholder="آخرین وضعیت واقعی"></div></div>
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
 <div class="d-grid"><div><label for="dParts">یادداشت قطعات و چاپ</label><textarea id="dParts" maxlength="16000" placeholder="قطعات، قیمت‌های واقعی و اندازه‌ها"></textarea></div><div><label for="dDecisions">تصمیم‌های قبلی</label><textarea id="dDecisions" maxlength="16000" placeholder="تصمیم‌های خودت"></textarea></div></div>
@@ -733,12 +779,13 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <section class="d-card" id="dAgentCenter"><h2>تقسیم وظایف ایجنت‌ها</h2><p class="d-muted">تابلوی محلی برای پیگیری کارها؛ ارسال خودکار به ایجنت خارجی یا اجرای واقعی وظیفه در پس‌زمینه انجام نمی‌شود.</p>
 <label for="dAgentRole">مسئول</label><select id="dAgentRole"><option value="code">کد</option><option value="test">تست</option><option value="report">گزارش</option></select><label for="dAgentTask">وظیفه</label><input id="dAgentTask" maxlength="240" placeholder="شرح وظیفه واقعی"><button id="dAgentAdd">ثبت وظیفه</button><div id="dAgentList"></div><p id="dAgentStatus" role="status"></p></section>
 <section class="d-card" id="dUpdates"><h2>به‌روزرسانی آزمایشی</h2><p id="dUpdateStatus" role="status">در انتظار بررسی…</p><p id="dUpdateChecked"></p><button id="dUpdateNow">بررسی نسخه</button><p class="d-muted">هر ۱۲۰ ثانیه و هنگام بازگشت به صفحه. دانلود نسخه جدید فقط پس از تأیید شماره نسخه و در صورت نبود کار فعال انجام می‌شود.</p></section>
+<section class="d-card" id="dHistory"><h2>فرمان‌های اخیر</h2><p class="d-muted">متن فرمان‌ها فقط روی همین دستگاه ذخیره می‌شود؛ می‌توانی آن را پاک کنی.</p><ul id="dHistoryList"></ul><button id="dClearHistory">پاک کردن تاریخچه فرمان</button><p id="dHistoryStatus" role="status"></p></section>
 </div></main>
 <script>
 (() => {
 'use strict';
 const hub=document.getElementById('devHub');
-if(native||tvVoiceMode)return;
+
 const el=id=>document.getElementById(id);
 const KEY='jarvis-dev-project-v1';
 const blank=()=>({schema:1,project:'',progress:'',parts:'',decisions:'',tasks:[],updatedAt:null});
@@ -765,7 +812,7 @@ el('dImport').onclick=()=>el('dFile').click();el('dFile').onchange=async()=>{con
 el('dImportText').onclick=()=>importText(el('dJson').value);
 el('dCommand').onclick=()=>enterCore();el('dSettings').onclick=()=>panel09('systemOverlay');el('dAgents').onclick=()=>panel09('agentOverlay');el('dLegacy').onclick=()=>panel09('projectsOverlay');
 el('dVersion').textContent='V'+document.querySelector('meta[name="jarvis-release"]').content;
-function sync(){hub.hidden=tvVoiceMode||!!activePanel()||directVoiceSession;el('dRuntime').textContent=el('notice').textContent||el('coreState').textContent}
+function sync(){hub.hidden=hub.dataset.open!=='true'||!!activePanel()||directVoiceSession||mode==='listening'||mode==='speaking';el('homePanels').setAttribute('aria-expanded',String(!hub.hidden));const status=el('notice').textContent||el('coreState').textContent;if(el('dRuntime').textContent!==status)el('dRuntime').textContent=status}
 new MutationObserver(sync).observe(el('stage'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class','data-mode','data-agent']});
 render();if(loadError)status('حافظه قبلی خوانده نشد؛ داده جدید با تأیید شما ذخیره می‌شود.');sync();
@@ -773,7 +820,7 @@ render();if(loadError)status('حافظه قبلی خوانده نشد؛ داده
 </script>
 <script>
 (() => {
-if(native||tvVoiceMode)return;
+
 const e=id=>document.getElementById(id);
 const originalSpeak=speak,originalBeep=beep;
 speak=function(text,role,opts={}){
@@ -782,9 +829,9 @@ speak=function(text,role,opts={}){
  const short=v=>{const a=Array.from(String(v||''));if(a.length<=220)return a.join('');const chunk=a.slice(0,220).join('');const cut=chunk.lastIndexOf(' ');return (cut>150?chunk.slice(0,cut):chunk)+'…'};
  return originalSpeak(short(text),role,{...opts,displayText:opts.displayText||text,english:opts.english?short(opts.english):undefined});
 };
-beep=function(kind){if(voiceOn||tvVoiceMode)return originalBeep(kind)};
-function syncVoice(){const supported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);e('dMic').textContent=mode==='listening'?'■ توقف گفتار':'🎙 شروع گفتار';e('dMute').setAttribute('aria-pressed',String(!voiceOn));e('dMute').textContent=voiceOn?'بی‌صدا':'فعال کردن صدا';e('dVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';const msg=mode==='listening'?'در حال گوش دادن…':mode==='processing'?'در حال پردازش…':mode==='speaking'?'در حال پاسخ صوتی…':!supported?'تشخیص صوتی در این مرورگر در دسترس نیست؛ تایپ کن.':e('notice').textContent;e('dVoiceStatus').textContent=msg}
-e('dMic').onclick=()=>{if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){syncVoice();enterCore();return}startListen();syncVoice()};
+beep=function(){};
+function syncVoice(){const supported=native||!!(window.SpeechRecognition||window.webkitSpeechRecognition);e('dMic').textContent=mode==='listening'?'■ توقف گفتار':'🎙 شروع گفتار';e('dMute').setAttribute('aria-pressed',String(!voiceOn));e('dMute').textContent=voiceOn?'بی‌صدا':'فعال کردن صدا';e('dVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';const msg=mode==='listening'?'در حال گوش دادن…':mode==='processing'?'در حال پردازش…':mode==='speaking'?'در حال پاسخ صوتی…':!supported?'تشخیص صوتی در این مرورگر در دسترس نیست؛ تایپ کن.':e('notice').textContent;e('dVoiceStatus').textContent=msg}
+e('dMic').onclick=()=>{if(!native&&!window.SpeechRecognition&&!window.webkitSpeechRecognition){syncVoice();enterCore();return}document.getElementById('devHub').dataset.open='false';document.getElementById('devHub').hidden=true;enterVoiceCore();syncVoice()};
 e('dMute').onclick=()=>{e('voice').click();syncVoice()};
 e('dVoiceLang').onclick=()=>{e('voiceLang').click();syncVoice()};
 new MutationObserver(syncVoice).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
@@ -794,7 +841,7 @@ e('voice').addEventListener('click',syncVoice);e('voiceLang').addEventListener('
 </script>
 <script>
 (() => {
-if(native||tvVoiceMode)return;
+
 const e=id=>document.getElementById(id), KEY='jarvis-dev-telemetry-url';
 const defs=[['esp32','ESP32-S3'],['oled','OLED'],['battery','Battery / TP4056'],['enclosure','KTS-1185']];
 const cards=new Map();
@@ -828,7 +875,7 @@ window.addEventListener('online',refresh);reset();message('Disconnected / No Tel
 </script>
 <script>
 (() => {
-if(native||tvVoiceMode)return;
+
 const e=id=>document.getElementById(id),key='jarvis-dev-routines-v1';
 const items=['اندازه قطعات و طرح بدنه بررسی شد','فایل مدل سه‌بعدی بررسی شد','جنس و رنگ PLA ثبت شد','بودجه و موجودی قطعات بررسی شد','دسترسی به چاپگر و هماهنگی برای چاپ ایمن بررسی شد'];
 const defaults=()=>({mode:'work',printer:'',pla:'',reminder:null,checks:items.map(()=>false)});
@@ -849,7 +896,7 @@ setInterval(remind,30000);document.addEventListener('visibilitychange',remind);
 </script>
 <script>
 (() => {
-if(native||tvVoiceMode)return;
+
 const e=id=>document.getElementById(id), key='jarvis-dev-agent-tasks-v1';
 const roles={code:'کد',test:'تست',report:'گزارش'},statuses={pending:'در انتظار',working:'در حال انجام',review:'در انتظار تأیید',approved:'تأیید شده'};
 let tasks=[];
@@ -862,7 +909,7 @@ e('dAgentAdd').onclick=()=>{const title=e('dAgentTask').value.trim(),role=e('dAg
 <script>
 (() => {
 'use strict';
-if(native||tvVoiceMode)return;
+if(native)return;
 const e=id=>document.getElementById(id),current=document.querySelector('meta[name="jarvis-release"]').content;
 const versionPattern=/^\d{1,8}\.\d{1,8}\.\d{1,8}$/;
 function isNewer(a,b){if(typeof a!=='string'||typeof b!=='string'||!versionPattern.test(a)||!versionPattern.test(b))return false;const aa=a.split('.').map(Number),bb=b.split('.').map(Number);for(let i=0;i<3;i++){if(aa[i]!==bb[i])return aa[i]>bb[i]}return false}
@@ -872,7 +919,7 @@ let checking=false,jsonDirty=false;
 const pendingInputs=['dNewTask','dAgentTask','dReminderDate'];
 e('dJson').addEventListener('input',()=>{jsonDirty=!!e('dJson').value.trim()});
 e('dExport').addEventListener('click',()=>{jsonDirty=false});document.addEventListener('jarvis-dev-json-imported',()=>{jsonDirty=false});
-function safe(){const active=document.activeElement;return !document.hidden&&!busy&&!connecting&&mode==='standby'&&!activePanel()&&!directVoiceSession&&!cameraStream&&!wakeRecognition&&!jsonDirty&&!['dMemoryStatus','dRoutineSave','dAgentStatus'].some(id=>e(id).textContent.includes('ناموفق'))&&!pendingInputs.some(id=>e(id).value.trim())&&e('dTelemetryUrl').value===(localStorageSafe('jarvis-dev-telemetry-url')||'')&&!active?.matches('input,textarea,select,[contenteditable=true]')&&window.jarvisMayRefresh()}
+function safe(){const active=document.activeElement;return !document.hidden&&document.getElementById('devHub').dataset.open!=='true'&&!busy&&!connecting&&mode==='standby'&&!activePanel()&&!directVoiceSession&&!cameraStream&&!wakeRecognition&&!jsonDirty&&!['dMemoryStatus','dRoutineSave','dAgentStatus'].some(id=>e(id).textContent.includes('ناموفق'))&&!pendingInputs.some(id=>e(id).value.trim())&&e('dTelemetryUrl').value===(localStorageSafe('jarvis-dev-telemetry-url')||'')&&!active?.matches('input,textarea,select,[contenteditable=true]')&&window.jarvisMayRefresh()}
 function localStorageSafe(k){try{return localStorage.getItem(k)}catch{return null}}
 function attemptKey(version){return 'jarvis-dev-update:'+canonical.pathname+':'+version}
 function tried(version){if(new URL(location.href).searchParams.get('dev_update')===version)return true;try{return sessionStorage.getItem(attemptKey(version))==='1'}catch{return false}}
@@ -900,6 +947,42 @@ async function check(){
 }
 e('dUpdateNow').onclick=check;
 setInterval(check,120000);window.addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});check();
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const e=id=>document.getElementById(id),hub=e('devHub'),toggle=e('homePanels'),panels=[...hub.querySelectorAll('section.d-card')];
+function closeDrawer(){hub.dataset.open='false';hub.hidden=true;toggle.setAttribute('aria-expanded','false')}
+function openDrawer(id='dHome'){endDirectSession();if(activePanel()?.id==='projectsOverlay'&&!wsCanLeave())return;document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();clearBrainReply();voiceStatus('');panels.forEach(p=>p.hidden=p.id!==id);hub.dataset.open='true';hub.hidden=false;hub.scrollTop=0;toggle.setAttribute('aria-expanded','true');hub.querySelectorAll('[data-dpanel]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dpanel===id)));e('dClose').focus({preventScroll:true})}
+closeDrawer();panels.forEach(p=>p.hidden=true);
+toggle.onclick=()=>hub.hidden?openDrawer():closeDrawer();
+e('dClose').onclick=()=>{closeDrawer();toggle.focus({preventScroll:true})};
+hub.querySelectorAll('[data-dpanel]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.dpanel));
+const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id)};
+e('dCommand').onclick=()=>openLegacy('commandOverlay');e('dAgents').onclick=()=>openLegacy('agentOverlay');e('dSettings').onclick=()=>openLegacy('systemOverlay');e('dLegacy').onclick=()=>openLegacy('projectsOverlay');
+hub.querySelectorAll('[data-routine]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.routine==='test')openDrawer('dHardware');else if(b.dataset.routine==='work')openDrawer('dMemory')}));
+e('coreTrigger').onclick=()=>{closeDrawer();if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition)enterVoiceCore();else openLegacy('commandOverlay')};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();toggle.focus({preventScroll:true})}});
+const updateSignal=()=>{const t=mode==='listening'?'در حال گوش دادن…':mode==='speaking'?'در حال پاسخ صوتی…':mode==='processing'?'در حال بررسی…':mode==='warning'?'اتصال در دسترس نیست':'آماده دریافت فرمان';if(e('homeSignal').textContent!==t)e('homeSignal').textContent=t};
+new MutationObserver(updateSignal).observe(document.body,{attributes:true,attributeFilter:['data-mode']});updateSignal();
+const key='jarvis-dev-command-log-v1';let history=[];
+try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(v))history=v.filter(x=>typeof x==='string').slice(-40).map(x=>x.slice(0,1600))}catch{}
+function historyRender(){const list=e('dHistoryList');list.replaceChildren();for(const text of history.slice().reverse()){const li=document.createElement('li');li.textContent=text;list.append(li)}}
+function historySave(){try{localStorage.setItem(key,JSON.stringify(history));e('dHistoryStatus').textContent='روی دستگاه ذخیره شد.'}catch{e('dHistoryStatus').textContent='ذخیره ناموفق؛ فقط نشست جاری.'}}
+e('dClearHistory').onclick=()=>{if(confirm('تاریخچه فرمان‌های محلی پاک شود؟')){history=[];historySave();historyRender()}};historyRender();
+const oldSend=send;send=function(text){const command=String(text||'').trim().slice(0,1600);if(!command||busy||connecting)return;history.push(command);history=history.slice(-40);historySave();historyRender();return oldSend(command)};
+const oldLocal=local094;local094=function(text){
+ const q=normalize09(text).replace(/\s+/g,' ').trim();
+ const open=/^(?:(?:پنل|بخش|صفحه)\s+)?(.+?)(?:\s+(?:رو |را )?(?:باز کن|نشون بده|نشان بده))?$/.exec(q);
+ const names={'پنل ها':'dHome','پنل‌ها':'dHome','پنل':'dHome','حافظه':'dMemory','حافظه پروژه':'dMemory','json':'dMemory','ورود json':'dMemory','خروج json':'dMemory','سخت افزار':'dHardware','سخت افزارها':'dHardware','وضعیت سخت افزار':'dHardware','تله متری':'dHardware','وضعیت باتری':'dHardware','وضعیت esp32':'dHardware','روتین ها':'dRoutines','چک لیست چاپ':'dRoutines','چاپ':'dRoutines','ایجنت ها':'dAgentCenter','تقسیم وظایف':'dAgentCenter','آپدیت':'dUpdates','به روزرسانی':'dUpdates','تاریخچه':'dHistory','صدا':'dVoice','panels':'dHome','memory':'dMemory','hardware':'dHardware','routines':'dRoutines','agents':'dAgentCenter','updates':'dUpdates','history':'dHistory','voice':'dVoice'};
+ const exact=q.replace(/-/g,' '),name=Object.hasOwn(names,exact)?exact:open?.[1]?.replace(/-/g,' ');if(Object.hasOwn(names,name)){openDrawer(names[name]);return{silent:true}}
+ if(/^(هوش مصنوعی ها|هوش مصنوعی|پروفایل ها|ai profiles)( رو باز کن| را باز کن| باز کن)?$/.test(q)){openLegacy('agentOverlay');return{silent:true}}
+ const modeName={'حالت کار':'work','حالت تست':'test','حالت شب':'night','work mode':'work','test mode':'test','night mode':'night'}[q];
+ if(modeName){openDrawer('dRoutines');hub.querySelector('[data-routine="'+modeName+'"]').click();return{silent:true}}
+ if(/^(ببند|بستن|ببندش|همه رو ببند|close|close panel|close all|standby)$/.test(q))closeDrawer();
+ return oldLocal(text);
+};
 })();
 </script>
 </body></html>
