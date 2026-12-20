@@ -315,15 +315,15 @@ body #stage .overlay.open,body.tv-voice-only #stage .overlay.open{display:flex!i
 #devHub #dAgentList .d-card{background:#d3eaff08;border:1px solid #d8edff18;padding:12px;border-radius:16px;margin-top:6px}
 #devHub #dModes button[aria-pressed=true]{background:#c6e7f2;color:#112630;border-color:transparent}
 #devHub [hidden]{display:none!important}
-body #stage .overlay.open:not(#replyOverlay){align-items:flex-end;justify-content:center;padding:0!important;background:rgba(1,5,11,.28)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-body #stage .overlay.open:not(#replyOverlay) .dial{width:min(100%,720px);max-width:none;max-height:86vh;max-height:86dvh;border-radius:28px 28px 0 0;border:1px solid #d9edff26;border-bottom:0;clip-path:none;background:linear-gradient(150deg,#25313deb,#0f1621f2);box-shadow:0 -12px 60px #0003;padding:22px 20px max(20px,calc(env(safe-area-inset-bottom) + 10px));color:#e8f2f7}
+body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay){align-items:flex-end;justify-content:center;padding:0!important;background:rgba(1,5,11,.28)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{width:min(100%,720px);max-width:none;max-height:86vh;max-height:86dvh;border-radius:28px 28px 0 0;border:1px solid #d9edff26;border-bottom:0;clip-path:none;background:linear-gradient(150deg,#25313deb,#0f1621f2);box-shadow:0 -12px 60px #0003;padding:22px 20px max(20px,calc(env(safe-area-inset-bottom) + 10px));color:#e8f2f7}
 body #stage .overlay:not(#replyOverlay) .dial:before{content:"";display:block;margin:-11px auto 16px;width:36px;height:5px;background:#d8e6ef62;border-radius:10px}
 body #stage .overlay:not(#replyOverlay) button{border-radius:18px;clip-path:none;filter:none;box-shadow:none;border-color:#d9edff26;background:#e9f3ff0d;color:#e8f2f8}
 body #stage .overlay:not(#replyOverlay) [data-close]{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:20px}
 body #stage .overlay:not(#replyOverlay) button:focus-visible{outline:2px solid #8ccadd80;outline-offset:1px}
 @media(max-width:380px){#devHub .d-wrap{padding-inline:14px}#devHub .d-head{margin-inline:-14px;padding-inline:14px}#devHub .d-nav-cells button{padding-inline:10px;font-size:13px}}
 @media(min-width:900px) and (min-height:600px){#devHub .d-wrap{width:min(100%,760px);padding-inline:28px}#devHub .d-head{margin-inline:-28px;padding-inline:28px}#devHub .d-nav-cells button{font-size:16px;min-height:58px}}
-@media(max-height:480px){#devHub .d-wrap,body #stage .overlay.open:not(#replyOverlay) .dial{max-height:96vh;max-height:96dvh}}
+@media(max-height:480px){#devHub .d-wrap,body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{max-height:96vh;max-height:96dvh}}
 </style>
 
 <style id="glassDrawerPolish">
@@ -364,8 +364,8 @@ body #stage .overlay:not(#replyOverlay) button:focus-visible{outline:2px solid #
 #devHub #dVoice #dMute[aria-pressed=true]:after,#devHub #dModes button[aria-pressed=true]:after{content:"✓";display:inline-block;margin-inline-start:8px;font-weight:800}
 #devHub #dVoice #dVoiceLang:after{content:"✓";display:inline-block;margin-inline-start:7px;color:#b8e6ed;font-weight:700}
 body[data-mode=listening] #devHub #dMic,body[data-mode=listening] #stage #mic,body[data-mode=listening] #stage #qMic{background:#b6e6f228!important;border-color:#bceaff60!important;color:#dffaff!important}
-body #stage .overlay.open:not(#replyOverlay){background:rgba(1,5,12,.35)!important;backdrop-filter:blur(32px) saturate(135%);-webkit-backdrop-filter:blur(32px) saturate(135%)}
-body #stage .overlay.open:not(#replyOverlay) .dial{background:linear-gradient(150deg,rgba(37,49,62,.88),rgba(13,21,32,.9));border-color:#d0e7ff20;box-shadow:0 -20px 75px #0005,inset 0 1px 0 #e9f6ff12}
+body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay){background:rgba(1,5,12,.35)!important;backdrop-filter:blur(32px) saturate(135%);-webkit-backdrop-filter:blur(32px) saturate(135%)}
+body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{background:linear-gradient(150deg,rgba(37,49,62,.88),rgba(13,21,32,.9));border-color:#d0e7ff20;box-shadow:0 -20px 75px #0005,inset 0 1px 0 #e9f6ff12}
 body #stage #systemOverlay .quick-grid,body #stage #connectOverlay .dial-actions{gap:8px;padding:12px;background:#dbedff09;border:1px solid #dbedff12;border-radius:23px}
 body #stage #systemOverlay .quick-grid button,body #stage #systemOverlay #wakeToggle,body #stage #commandOverlay #qMic,body #stage #connectOverlay .dial-actions button{border-radius:999px;min-height:48px;border:1px solid #d8edff18;background:#e4f1ff10;color:#edf6fb;box-shadow:none;filter:none;white-space:normal}
 body #stage #systemOverlay #systemMount{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -408,10 +408,40 @@ body #stage #connectOverlay #brainConsent{width:18px;height:18px;accent-color:#9
 #devHub .d-json-disclosure{background:rgba(6,14,24,.69);border-color:#b5dbf04a}
 #devHub .d-json-disclosure summary{color:#f3faff;background:#c3eaff13}
 #devHub .d-json-disclosure #dJson{background:rgba(4,12,22,.86);color:#f1f9ff}
-body #stage .overlay.open:not(#replyOverlay){background:rgba(3,8,15,.12)!important;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
-body #stage .overlay.open:not(#replyOverlay) .dial{background:linear-gradient(145deg,rgba(22,38,52,.46),rgba(10,18,28,.42));backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#b8e8ff38;box-shadow:0 -15px 55px #0004,inset 0 1px 0 #b3eaff24}
+body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay){background:rgba(3,8,15,.12)!important;backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
+body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{background:linear-gradient(145deg,rgba(22,38,52,.46),rgba(10,18,28,.42));backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#b8e8ff38;box-shadow:0 -15px 55px #0004,inset 0 1px 0 #b3eaff24}
 body #stage .overlay:not(#replyOverlay) .dial input:not([type=checkbox]),body #stage .overlay:not(#replyOverlay) .dial select,body #stage .overlay:not(#replyOverlay) .dial textarea{background:rgba(5,13,24,.76);border-color:#b5dbf044;color:#f1f9ff}
 body #stage .overlay:not(#replyOverlay) .dial p,body #stage .overlay:not(#replyOverlay) .dial label{color:#cfdfeb}
+</style>
+
+<style id="devSheetMotion">
+#devHub.sheet-exiting[hidden]{display:flex!important;align-items:flex-end;justify-content:center;pointer-events:none!important}
+body #stage .overlay.sheet-exiting:not(#replyOverlay),body.tv-voice-only #stage .overlay.sheet-exiting:not(#replyOverlay){display:flex!important;position:fixed;inset:0;max-height:100%;z-index:19;pointer-events:none!important}
+#devHub.sheet-exiting,#devHub.sheet-exiting *,#stage .overlay.sheet-exiting,#stage .overlay.sheet-exiting *{pointer-events:none!important}
+#devHub.sheet-entering,#stage .overlay.sheet-entering{animation:devGlassAppear 310ms cubic-bezier(.22,1,.36,1) both}
+#devHub.sheet-entering>.d-wrap,#stage .overlay.sheet-entering>.dial{animation:devSheetAppear 340ms cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+#devHub.sheet-exiting,#stage .overlay.sheet-exiting{animation:devGlassLeave 280ms cubic-bezier(.22,1,.36,1) both}
+#devHub.sheet-exiting>.d-wrap,#stage .overlay.sheet-exiting>.dial{animation:devSheetLeave 300ms cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+#devHub .sheet-content-entering{animation:devSheetContent 280ms cubic-bezier(.22,1,.36,1) both}
+@keyframes devGlassAppear{from{opacity:0}to{opacity:1}}
+@keyframes devGlassLeave{from{opacity:1}to{opacity:0}}
+@keyframes devSheetAppear{from{transform:translate3d(0,42px,0) scale(.985);opacity:.72}to{transform:translate3d(0,0,0) scale(1);opacity:1}}
+@keyframes devSheetLeave{from{transform:translate3d(0,var(--sheet-drag-y,0px),0) scale(1);opacity:1}to{transform:translate3d(0,var(--sheet-exit-y,52px),0) scale(.985);opacity:0}}
+@keyframes devSheetContent{from{transform:translate3d(0,13px,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes devSheetReturn{from{transform:translate3d(0,var(--sheet-drag-y,0px),0)}to{transform:translate3d(0,0,0)}}
+#devHub.sheet-dragging>.d-wrap,#stage .overlay.sheet-dragging>.dial{transform:translate3d(0,var(--sheet-drag-y,0px),0);animation:none!important;transition:none!important;will-change:transform}
+#devHub.sheet-returning>.d-wrap,#stage .overlay.sheet-returning>.dial{animation:devSheetReturn 320ms cubic-bezier(.22,1,.36,1) both;will-change:transform}
+#devHub .sheet-handle,.dev-sheet-grip{position:relative;display:block;width:100%;height:19px;flex:0 0 19px;background:transparent;border:0;margin:0 auto 2px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#devHub .sheet-handle:before,.dev-sheet-grip:before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);height:5px;width:37px;background:rgba(216,230,239,.42);border-radius:20px}
+body #stage .overlay:not(#replyOverlay) .dial.sheet-has-grip:before{display:none}
+body #stage .overlay:not(#replyOverlay) .dev-sheet-grip{margin:-11px auto 7px}
+#devHub .d-head,#stage .overlay:not(#replyOverlay) .panelhead,#stage .overlay:not(#replyOverlay) .ws-head{touch-action:none}
+#devHub.sheet-dragging .sheet-handle,#stage .overlay.sheet-dragging .dev-sheet-grip{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){
+ #devHub.sheet-entering,#devHub.sheet-exiting,#stage .overlay.sheet-entering,#stage .overlay.sheet-exiting,
+ #devHub.sheet-entering>.d-wrap,#devHub.sheet-exiting>.d-wrap,#stage .overlay.sheet-entering>.dial,#stage .overlay.sheet-exiting>.dial,
+ #devHub .sheet-content-entering,#devHub.sheet-returning>.d-wrap,#stage .overlay.sheet-returning>.dial{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1142,6 +1172,96 @@ const oldLocal=local094;local094=function(text){
  if(modeName){openDrawer('dRoutines');hub.querySelector('[data-routine="'+modeName+'"]').click();return{silent:true}}
  return oldLocal(text);
 };
+})();
+</script>
+<script>
+(() => {
+'use strict';
+// Visual state is independent of logical visibility; existing close handlers run immediately.
+const hub=document.getElementById('devHub');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const logical=root=>root===hub?!root.hidden:root.classList.contains('open');
+const motionNames=['sheet-entering','sheet-exiting','sheet-dragging','sheet-returning'];
+function clearMotion(t){
+ clearTimeout(t.timer);clearTimeout(t.returnTimer);
+ t.root.classList.remove(...motionNames);
+ if(t.addedInert){t.root.removeAttribute('inert');t.addedInert=false}
+ t.surface.style.removeProperty('--sheet-drag-y');t.surface.style.removeProperty('--sheet-exit-y');
+}
+function showMotion(t,open){
+ const drag=Math.max(0,t.distance||0),height=t.dragHeight||0;
+ clearMotion(t);t.gesture=null;t.distance=0;t.dragHeight=0;
+ if(reduce.matches)return;
+ if(open){
+  t.root.classList.add('sheet-entering');
+  t.timer=setTimeout(()=>t.root.classList.remove('sheet-entering'),350);
+ }else{
+  t.surface.style.setProperty('--sheet-drag-y',drag+'px');
+  t.surface.style.setProperty('--sheet-exit-y',(drag>0?Math.max(drag+55,height):52)+'px');
+  if(!t.root.hasAttribute('inert')){t.root.setAttribute('inert','');t.addedInert=true}
+  t.root.classList.add('sheet-exiting');
+  t.timer=setTimeout(()=>clearMotion(t),310);
+ }
+}
+function track(root,surface,close){
+ if(!surface)return;
+ const t={root,surface,close,open:logical(root),timer:0,returnTimer:0,gesture:null,distance:0,dragHeight:0,addedInert:false};
+ const observer=new MutationObserver(()=>{
+  const open=logical(root);if(open===t.open)return;t.open=open;showMotion(t,open);
+ });
+ observer.observe(root,{attributes:true,attributeFilter:root===hub?['hidden']:['class']});
+ let grip=surface.querySelector('.sheet-handle');
+ if(!grip){grip=document.createElement('div');grip.className='dev-sheet-grip';grip.setAttribute('aria-hidden','true');surface.prepend(grip);surface.classList.add('sheet-has-grip')}
+ const handles=[grip,...surface.querySelectorAll(':scope > .d-head,:scope > .panelhead,:scope > .ws-head')];
+ for(const handle of handles){
+  handle.addEventListener('pointerdown',ev=>{
+   if(!logical(root)||!ev.isPrimary||ev.button!==0||ev.target.closest('button,a,input,select,textarea,[contenteditable]'))return;
+   clearMotion(t);t.distance=0;t.dragHeight=surface.offsetHeight;
+   t.gesture={id:ev.pointerId,start:ev.clientY,time:performance.now()};
+   try{handle.setPointerCapture(ev.pointerId)}catch{}
+  });
+  handle.addEventListener('pointermove',ev=>{
+   const g=t.gesture;if(!g||g.id!==ev.pointerId)return;
+   t.distance=Math.max(0,ev.clientY-g.start);
+   if(t.distance>0||root.classList.contains('sheet-dragging')){
+    root.classList.add('sheet-dragging');
+    surface.style.setProperty('--sheet-drag-y',t.distance+'px');
+    if(ev.cancelable)ev.preventDefault();
+   }
+  });
+  function finish(ev,cancel=false){
+   const g=t.gesture;if(!g||g.id!==ev.pointerId)return;t.gesture=null;
+   try{if(handle.hasPointerCapture(ev.pointerId))handle.releasePointerCapture(ev.pointerId)}catch{}
+   const d=t.distance,elapsed=Math.max(1,performance.now()-g.time);
+   if(!cancel&&(d>=Math.min(120,Math.max(85,t.dragHeight*.20))||(d>35&&d/elapsed>.65))){
+    close();if(!logical(root))return;
+   }
+   root.classList.remove('sheet-dragging');
+   if(d>0&&!reduce.matches){
+    root.classList.add('sheet-returning');
+    t.returnTimer=setTimeout(()=>{root.classList.remove('sheet-returning');surface.style.removeProperty('--sheet-drag-y');t.distance=0;t.dragHeight=0},330);
+   }else{surface.style.removeProperty('--sheet-drag-y');t.distance=0;t.dragHeight=0}
+  }
+  handle.addEventListener('pointerup',ev=>finish(ev));
+  handle.addEventListener('pointercancel',ev=>finish(ev,true));
+  handle.addEventListener('lostpointercapture',ev=>finish(ev,true));
+ }
+}
+track(hub,hub.querySelector('.d-wrap'),()=>document.getElementById('dClose').click());
+for(const root of document.querySelectorAll('#stage .overlay:not(#replyOverlay)')){
+ const close=root.querySelector('[data-close],#closeProjects,#closeConnect');
+ if(close)track(root,root.querySelector('.dial'),()=>close.click());
+}
+// Transition between the existing drawer sections; never clone inputs or alter stored data.
+const pages=[document.getElementById('dDrawerNav'),...hub.querySelectorAll('section.d-card')];
+let current=pages.find(p=>!p.hidden)||null,contentTimer=0;
+const observer=new MutationObserver(()=>{
+ const next=pages.find(p=>!p.hidden)||null;if(next===current)return;
+ current=next;clearTimeout(contentTimer);pages.forEach(p=>p.classList.remove('sheet-content-entering'));
+ if(!logical(hub)||!next||reduce.matches||hub.classList.contains('sheet-entering'))return;
+ next.classList.add('sheet-content-entering');contentTimer=setTimeout(()=>next.classList.remove('sheet-content-entering'),290);
+});
+for(const p of pages)observer.observe(p,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
 </body></html>
