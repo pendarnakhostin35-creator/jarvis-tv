@@ -611,7 +611,7 @@ function addLine(label,text,kind=''){let line=document.createElement('div');line
 function typeLine(label,t){let span=addLine(label,'');let chars=Array.from(t),n=0;return new Promise(resolve=>{let timer=setInterval(()=>{n=Math.min(chars.length,n+5);span.textContent=chars.slice(0,n).join('');$('log').scrollTop=$('log').scrollHeight;if(n>=chars.length){clearInterval(timer);resolve()}},17)})}
 function updateAPI(v,verified=false){connected=v;verifiedAPI=v&&verified;$('apiLabel').textContent=verifiedAPI?'API CONNECTED':v?'SERVER READY':'LOCAL MODE';$('apiLabel').classList.toggle('online',verifiedAPI);$('apiLabel').classList.toggle('local',!v);$('agentFooter').textContent=v?'چهار شخصیت با یک مسیر آنلاین؛ نام‌ها سرویس مستقل نیستند.':'چهار پروفایل صدا و فرمان محلی؛ سرویس‌های هوش مصنوعی متصل نیستند.';agents()}
 // Transport errors are status messages, never invented AI answers. No automatic retries or provider switching.
-let bridgeIssue='';
+let bridgeIssue='',brainProvider='';
 function bridgeError(status,code,retry){const e=new Error('Bridge request failed');e.status=status;e.code=typeof code==='string'?code:'';e.retryAfter=Number.isFinite(retry)&&retry>0?Math.min(86400,Math.ceil(retry)):null;return e}
 function bridgeRetry(value){if(value==null||value==='')return null;const n=/^\d+$/.test(String(value))?Number(value):Math.ceil((Date.parse(value)-Date.now())/1000);return Number.isFinite(n)&&n>0?Math.min(86400,n):null}
 async function bridgeResponse(r,max=12000000){
@@ -620,6 +620,11 @@ async function bridgeResponse(r,max=12000000){
 }
 function bridgeErrorText(e){
  if(e?.status===429){let msg=e.code==='DAILY_REQUEST_LIMIT'?'سقف درخواست‌های امروز پر شده است.':e.code==='REQUEST_IN_PROGRESS'?'یک درخواست دیگر هنوز در حال پردازش است.':'محدودیت تعداد درخواست‌ها (429)؛ فعلاً درخواست جدید پذیرفته نمی‌شود.';if(e.retryAfter)msg+=' حدود '+(e.retryAfter>=60?Math.ceil(e.retryAfter/60)+' دقیقه':e.retryAfter+' ثانیه')+' دیگر دوباره امتحان کنید.';else msg+=' کمی صبر کنید و خودتان دوباره امتحان کنید.';return msg}
+ if(e?.code==='LOCAL_MODEL_UNAVAILABLE')return 'مدل محلی خاموش است یا در دسترس نیست. اتصال سرور را بررسی کنید (503).';
+ if(e?.code==='LOCAL_SAFETY_UNAVAILABLE')return 'بررسی ایمنی مدل محلی آماده نیست؛ اتصال فعال نشد (503).';
+ if(e?.code==='LOCAL_MODEL_TIMEOUT')return 'مدل محلی در زمان تعیین‌شده پاسخ نداد؛ کمی صبر کنید و دوباره امتحان کنید.';
+ if(e?.code==='LOCAL_CAPABILITY_UNAVAILABLE')return 'این قابلیت در حالت مدل محلی فعال نیست؛ از امکانات صوتی دستگاه استفاده کنید.';
+ if(e?.code==='LOCAL_CONTEXT_TOO_LONG')return 'حافظه مکالمه برای مدل محلی طولانی است؛ آن را از تنظیمات پاک کنید و دوباره امتحان کنید.';
  if(e?.code==='ADULT_ADMIN_SETUP_REQUIRED')return 'سرور هنوز تنظیم و فعال نشده است (503).';
  if(e?.status===401||e?.status===403)return 'اتصال مجاز نیست؛ اعتبار اتصال یا تنظیمات سرور را بررسی کنید ('+e.status+').';
  if(e?.status===422)return e.code==='PRIVATE_DATA_NOT_ACCEPTED'?'برای حفظ حریم خصوصی، اطلاعات حساس را حذف کنید.':'این درخواست توسط بررسی ایمنی سرور پذیرفته نشد.';
@@ -630,7 +635,7 @@ function bridgeErrorText(e){
  return 'پاسخ معتبر از سرور دریافت نشد؛ درخواست انجام نشد.';
 }
 function setBridgeIssue(e){bridgeIssue=e?bridgeErrorText(e):'';phaseStatus()}
-function bridgeRequest(method,url,token,body){if(!native){const c=typeof AbortController==='function'?new AbortController():null;const timer=setTimeout(()=>{if(c)c.abort()},method==='POST'?11500:7500);return fetch(url,{method,headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error',credentials:'omit',signal:c?c.signal:undefined}).then(r=>bridgeResponse(r)).finally(()=>clearTimeout(timer))}let rid=Math.random().toString(36).slice(2)+Date.now();return new Promise((resolve,reject)=>{let timeout=setTimeout(()=>{requestMap.delete(rid);reject(Error('Timeout'))},50000);requestMap.set(rid,{resolve,reject,timeout});AndroidTV.request(rid,method,url,token||'',body?JSON.stringify(body):'')})}
+function bridgeRequest(method,url,token,body){if(!native){const c=typeof AbortController==='function'?new AbortController():null;const timer=setTimeout(()=>{if(c)c.abort()},method==='POST'?(brainProvider==='local'?90000:11500):7500);return fetch(url,{method,headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error',credentials:'omit',signal:c?c.signal:undefined}).then(r=>bridgeResponse(r)).finally(()=>clearTimeout(timer))}let rid=Math.random().toString(36).slice(2)+Date.now();return new Promise((resolve,reject)=>{let timeout=setTimeout(()=>{requestMap.delete(rid);reject(Error('Timeout'))},50000);requestMap.set(rid,{resolve,reject,timeout});AndroidTV.request(rid,method,url,token||'',body?JSON.stringify(body):'')})}
 window.tvResponse=(id,data)=>{let p=requestMap.get(id);if(!p)return;clearTimeout(p.timeout);requestMap.delete(id);try{let d=JSON.parse(data);if(d.ok)p.resolve(d.body);else p.reject(Error(d.error||'Request failed'))}catch(e){p.reject(e)}};
 // Brain Bridge contract: trusted, authenticated, adult-administered service only.
 // GET /api/status -> {ready:true, verified:true, policy:"teen-safe-v1",
@@ -649,6 +654,7 @@ function phaseStatus(){
  const rows=[['مغز مرکزی',connected&&verifiedAPI?(phaseProof.has('chat')?'پاسخ واقعی دریافت شد':'سرور تأیید شد؛ هنوز پاسخ دریافت نشده'):'Disconnected / نیاز به اتصال سرور']];
  for(const [key,label] of Object.entries(phaseNames))rows.push([label,phaseAvailable(key)?(phaseProof.has(key)?'پاسخ معتبر دریافت شد':'آماده درخواست؛ هنوز تست نشده'):'Disconnected / نیاز به اتصال سرور سازگار']);
  rows.push(['مکالمه صوتی نوبتی',phaseAvailable('transcribe_v1')&&phaseAvailable('speech_v1')?'آماده ضبط، ارسال و پاسخ نوبتی':'Disconnected / نیاز به اتصال سرور']);
+ if(brainProvider==='local')rows.push(['پردازش','مدل محلی؛ بدون سرویس پولی. صدا فقط از امکانات دستگاه.']);
  if(bridgeIssue)rows.push(['آخرین خطای اتصال',bridgeIssue]);
  for(const id of ['phaseCapabilities','phaseVoiceStatus','phaseAgentStatus']){const el=$(id);if(el)el.textContent=rows.map(([a,b])=>a+': '+b).join('\n')}
 }
@@ -658,7 +664,7 @@ function phaseReset(){phaseEpoch++;for(const ctrl of phaseRequests)ctrl.abort();
 async function phaseRequest(cap,path,body){
  if(!phaseAvailable(cap))throw Error('Disconnected');
  const epoch=phaseEpoch,ctrl=new AbortController();phaseRequests.add(ctrl);
- const timer=setTimeout(()=>ctrl.abort(),30000);
+ const timer=setTimeout(()=>ctrl.abort(),brainProvider==='local'?90000:30000);
  try{
   const res=await fetch(endpoint+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:ctrl.signal});
   const data=await bridgeResponse(res);
@@ -751,13 +757,13 @@ function clearMemory(){brainHistory=[];memoryUI()}
 function rememberExchange(question,answer){brainHistory=brainHistory.concat([{role:'user',content:question},{role:'assistant',content:answer}]).slice(-8);memoryUI()}
 function validBrainStatus(d){return !!d&&d.ready===true&&d.verified===true&&d.policy==='teen-safe-v1'&&d.historySupported===true&&Array.isArray(d.agents)&&ROLE.every(r=>d.agents.includes(r.id))}
 function saveBrainOrigin(){const raw=$('endpoint').value.trim();if(!raw){localStorage.removeItem(BRAIN_ORIGIN_KEY);return ''}const b=baseUrl(raw);localStorage.setItem(BRAIN_ORIGIN_KEY,b);$('endpoint').value=b;return b}
-function resetBrain(){phaseReset();bridgeIssue='';sessionToken='';endpoint='';clearMemory();updateAPI(false);phaseStatus()}
+function resetBrain(){phaseReset();bridgeIssue='';brainProvider='';sessionToken='';endpoint='';clearMemory();updateAPI(false);phaseStatus()}
 $('settings').onclick=()=>{if(tvVoiceMode)return;refreshVoiceInfo();openOverlay('connectOverlay')};
 $('closeConnect').onclick=()=>closeOverlay('connectOverlay','settings');
 try{$('endpoint').value=localStorage.getItem(BRAIN_ORIGIN_KEY)||''}catch{}
 $('saveEndpoint').onclick=()=>{if(tvVoiceMode||busy||connecting)return;try{const b=saveBrainOrigin();if(b!==endpoint)resetBrain();$('connectResult').textContent=b?'آدرس ذخیره شد؛ برای شروع اتصال آن را بررسی کنید.':'آدرس پاک شد.'}catch{$('connectResult').textContent='آدرس HTTPS معتبر سرور را وارد کنید.'}};
 $('clearBrainMemory').onclick=()=>{if(!busy&&!connecting&&!tvVoiceMode)clearMemory()};
-$('connect').onclick=async()=>{if(tvVoiceMode||busy||connecting||mode==='listening'||mode==='speaking')return;if(!$('brainConsent').checked){$('connectResult').textContent='ابتدا رضایت ارسال متن را تأیید کنید.';return}connecting=true;$('connect').disabled=true;$('connectResult').textContent='در حال بررسی اتصال امن…';try{resetBrain();const b=saveBrainOrigin(),tok=$('pairToken').value.trim();if(!b||tok.length<24)throw Error('Pairing required');const d=await bounded(bridgeRequest('GET',b+'/api/status',tok),8000);if(!validBrainStatus(d))throw Error('Incompatible brain');endpoint=b;sessionToken=tok;phaseCaps=new Set(Array.isArray(d.capabilities)?d.capabilities.filter(x=>Object.hasOwn(phaseNames,x)):[]);$('pairToken').value='';updateAPI(true,true);phaseStatus();setMode('standby');$('connectResult').textContent='سرور قرارداد ایمن را تأیید کرد؛ عملکرد واقعی هر قابلیت با درخواست بررسی می‌شود.';beep('ok')}catch(e){resetBrain();setBridgeIssue(e);$('connectResult').textContent=bridgeErrorText(e);setMode('standby')}finally{connecting=false;$('connect').disabled=false;$('pairToken').value=''}};
+$('connect').onclick=async()=>{if(tvVoiceMode||busy||connecting||mode==='listening'||mode==='speaking')return;if(!$('brainConsent').checked){$('connectResult').textContent='ابتدا رضایت ارسال متن را تأیید کنید.';return}connecting=true;$('connect').disabled=true;$('connectResult').textContent='در حال بررسی اتصال امن…';try{resetBrain();const b=saveBrainOrigin(),tok=$('pairToken').value.trim();if(!b||tok.length<24)throw Error('Pairing required');const d=await bounded(bridgeRequest('GET',b+'/api/status',tok),8000);if(!validBrainStatus(d))throw Error('Incompatible brain');endpoint=b;sessionToken=tok;brainProvider=d.provider==='local'?'local':'openai';phaseCaps=new Set(Array.isArray(d.capabilities)?d.capabilities.filter(x=>Object.hasOwn(phaseNames,x)):[]);$('pairToken').value='';updateAPI(true,true);phaseStatus();setMode('standby');$('connectResult').textContent='سرور قرارداد ایمن را تأیید کرد؛ عملکرد واقعی هر قابلیت با درخواست بررسی می‌شود.';beep('ok')}catch(e){resetBrain();setBridgeIssue(e);$('connectResult').textContent=bridgeErrorText(e);setMode('standby')}finally{connecting=false;$('connect').disabled=false;$('pairToken').value=''}};
 $('disconnect').onclick=()=>{if(tvVoiceMode||busy||connecting)return;resetBrain();$('pairToken').value='';$('brainConsent').checked=false;setMode('standby');$('connectResult').textContent='اتصال و حافظه نشست پاک شد.'};
 function local094(t){
  const q=normalize09(t).replace(/\s+/g,' ').trim();
@@ -775,7 +781,7 @@ function local094(t){
 function answer094(t,fa,en,online=false){const r=ROLE[selected];const language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();const displayed=language==='en-US'&&en?en:fa;addLine(r.id.toUpperCase()+(online?' / ONLINE':' / LOCAL'),displayed);setMode('standby');showReply(displayed,voiceOnly()?11000:14000);if(voiceOn)speak(displayed,r.id,{language:online?(/[\u0600-\u06ff]/.test(displayed)?'fa-IR':'en-US'):language,displayText:displayed})}
 function offline094(msg='Disconnected / نیاز به اتصال سرور'){addLine('SYSTEM',msg);setMode('standby');showReply(msg,8500);note(msg)}
 async function send(t){t=String(t||'').trim().slice(0,1600);if(!t||busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();hidePanel('commandOverlay');clearBrainReply();$('command').value='';addLine('PENDAR',t,'mine');const local=local094(t);if(local){if(!local.silent)answer094(t,local.fa,local.en);return}if(!connected||!verifiedAPI||!endpoint||!sessionToken||!$('brainConsent').checked){offline094();return}
- busy=true;const r=ROLE[selected],language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();setMode('processing');try{const body={message:t,agent:r.id,history:brainHistory.slice(-8),systemPrompt:r.systemPrompt,language};const d=await bounded(bridgeRequest('POST',endpoint+'/api/chat',sessionToken,body),12000);if(!d||d.safe!==true||typeof d.text!=='string'||!d.text.trim())throw Error('Invalid safe response');const reply=d.text.trim().slice(0,5000);phaseProof.add('chat');setBridgeIssue(null);rememberExchange(t,reply);answer094(t,reply,null,true)}catch(e){if(e?.status===401||e?.status===403)resetBrain();setBridgeIssue(e);$('command').value=t;offline094(bridgeErrorText(e))}finally{busy=false}
+ busy=true;const r=ROLE[selected],language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();setMode('processing');try{const body={message:t,agent:r.id,history:brainHistory.slice(-8),systemPrompt:r.systemPrompt,language};const d=await bounded(bridgeRequest('POST',endpoint+'/api/chat',sessionToken,body),brainProvider==='local'?91000:12000);if(!d||d.safe!==true||typeof d.text!=='string'||!d.text.trim())throw Error('Invalid safe response');const reply=d.text.trim().slice(0,5000);phaseProof.add('chat');setBridgeIssue(null);rememberExchange(t,reply);answer094(t,reply,null,true)}catch(e){if(e?.status===401||e?.status===403)resetBrain();setBridgeIssue(e);$('command').value=t;offline094(bridgeErrorText(e))}finally{busy=false}
 }
 $('commandForm').onsubmit=e=>{e.preventDefault();send($('command').value)};
 // V0.9.6 — supported speech routes only; no undocumented streaming URL or key.
