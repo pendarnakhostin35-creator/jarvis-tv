@@ -498,7 +498,12 @@ body #stage .overlay:not(#replyOverlay) .dev-legacy-back:focus-visible{outline:2
 <button id="coreTrigger" aria-label="فعال کردن جارویس و باز کردن فرمان‌ها" title="Activate JARVIS"></button><button id="wakeIndicator" hidden>● میکروفون فعال · توقف</button><div class="core-text"><div class="core-title" id="coreTitle">J.A.R.V.I.S</div><div class="core-state" id="coreState">● STANDBY</div><div class="core-detail" id="coreDetail">آماده فرمان‌های قطعی محلی</div></div>
 <div class="core-controls"><button id="mic">🎙 گوش دادن</button><button id="voice">صدا: روشن</button><button id="voiceLang">FA / فارسی</button></div>
 <footer class="footer"><span>PENDAR EDITION // LOCAL WORKSPACE</span><span id="notice" role="status">برای ساخت اسکریپت یا ذخیره ایده، فرمان وارد کنید.</span></footer>
-<div class="overlay" id="connectOverlay" role="dialog" aria-labelledby="connectTitle"><div class="dial"><h2 id="connectTitle">اتصال امن به AI</h2><p>AI Brain Bridge · چهار شخصیت، یک سرور. بدون اتصال فقط تغییر رنگ، انتخاب پروفایل، بستن و تاریخ/ساعت اجرا می‌شوند. ابزارهای دستی در موبایل و لپ‌تاپ باقی مانده‌اند.</p><p>کلید مستقیم در مرورگر پشتیبانی نمی‌شود؛ کلیدهای API نباید در فایل عمومی ذخیره شوند.</p><p class="warn-text">پیام به سرویس AI ارسال می‌شود و ممکن است هزینه داشته باشد.</p><label for="endpoint">آدرس سرور (HTTPS)</label><input id="endpoint" type="url" placeholder="https://your-server.example" autocomplete="off"><label for="pairToken">کد اتصال سرور (نه API Key)</label><input id="pairToken" type="password" placeholder="Pairing token" autocomplete="off"><p>آدرس روی همین مرورگر ذخیره می‌شود؛ کد اتصال موقت از مدیر مجاز دریافت می‌شود. API Key را وارد نکنید. فقط سرور مورد اعتماد و مجهز به حفاظت مناسب نوجوانان را تنظیم کنید. پیام و حداکثر ۸ پیام قبلی به همان سرور ارسال می‌شوند. اطلاعات خصوصی وارد نکنید.</p><label><input id="brainConsent" type="checkbox"> ارسال متن فرمان و حافظه کوتاه به سرور مورد اعتماد را می‌پذیرم.</label><div class="dial-actions"><button id="saveEndpoint" type="button">ذخیره آدرس</button><button id="connect">بررسی اتصال</button><button id="disconnect">قطع اتصال</button><button id="closeConnect">بازگشت</button></div><p id="connectResult" role="status"></p><p id="brainMemory">حافظه نشست: ۰ از ۸ پیام</p><button id="clearBrainMemory" type="button">پاک کردن حافظه مکالمه</button><p>قرارداد سرور: GET /api/status و POST /api/chat · teen-safe-v1 / history-v1. چهار نام فقط پروفایل هستند، نه چهار سرویس مستقل.</p><hr class="voice-divider"><h2 class="voice-heading">صدای ایجنت انتخاب‌شده</h2><p id="voiceProfileInfo"></p><button id="testVoice" type="button">▶ تست صدای ایجنت</button><p class="voice-hint" id="voiceCapability"></p></div></div>
+<div class="overlay" id="connectOverlay" role="dialog" aria-labelledby="connectTitle"><div class="dial"><h2 id="connectTitle">اتصال امن به AI</h2><p>AI Brain Bridge · اتصال اختیاری به سرور واقعی؛ ابزارهای محلی مستقل از اتصال باقی می‌مانند.</p><p>کلید مستقیم در مرورگر پشتیبانی نمی‌شود؛ کلیدهای API نباید در فایل عمومی ذخیره شوند.</p><p class="warn-text">پیام به سرویس AI ارسال می‌شود و ممکن است هزینه داشته باشد.</p><label for="endpoint">آدرس سرور (HTTPS)</label><input id="endpoint" type="url" placeholder="https://your-server.example" autocomplete="off"><label for="pairToken">کد اتصال سرور (نه API Key)</label><input id="pairToken" type="password" placeholder="Pairing token" autocomplete="off"><p>آدرس روی همین مرورگر ذخیره می‌شود؛ کد اتصال موقت از مدیر مجاز دریافت می‌شود. API Key را وارد نکنید. فقط سرور مورد اعتماد و مجهز به حفاظت مناسب نوجوانان را تنظیم کنید. پیام و حداکثر ۸ پیام قبلی به همان سرور ارسال می‌شوند. اطلاعات خصوصی وارد نکنید.</p><label><input id="brainConsent" type="checkbox"> ارسال متن فرمان و حافظه کوتاه به سرور مورد اعتماد را می‌پذیرم.</label><div class="dial-actions"><button id="saveEndpoint" type="button">ذخیره آدرس</button><button id="connect">بررسی اتصال</button><button id="disconnect">قطع اتصال</button><button id="closeConnect">بازگشت</button></div><p id="connectResult" role="status"></p><label><input id="phaseAudioConsent" type="checkbox"> اجازه ارسال ضبط کوتاه میکروفون و متن پاسخ برای تولید صدا (فقط همین نشست)</label><pre id="phaseCapabilities" class="phase-status" role="status"></pre><details><summary>قرارداد واقعی سرور فاز ۱</summary><p>سرور HTTPS مورد اعتماد باید CORS، احراز هویت، حفاظت نوجوانان و محدودیت حجم/درخواست را اعمال کند. قابلیت‌ها در پاسخ status به صورت capabilities: ["transcribe_v1","speech_v1","agent_task_v1"] اعلام می‌شوند. هر مسیر باید safe:true برگرداند. هیچ API Key داخل مرورگر قرار نمی‌گیرد.</p><pre class="phase-status" dir="ltr">POST /api/transcribe
+audio_base64, mime_type, language → text
+POST /api/speech
+text, language, agent → audio_base64, mime_type
+POST /api/agent-task
+role, task, language, approval:"draft-only" → status:"completed", result</pre><p>صدا نوبتی است؛ ضبط تا ۸ ثانیه، تأیید متن، سپس پاسخ واقعی. APK موجود مسیرهای تازه را پشتیبانی نمی‌کند. در مرورگر سازگار، صوت پخش‌شده از سرور مستقیماً تحلیل می‌شود؛ TTS سیستمی بدون دسترسی به موج، هسته را حرکت نمی‌دهد.</p></details><p id="brainMemory">حافظه نشست: ۰ از ۸ پیام</p><button id="clearBrainMemory" type="button">پاک کردن حافظه مکالمه</button><p>قرارداد سرور: GET /api/status و POST /api/chat · teen-safe-v1 / history-v1. چهار نام فقط پروفایل هستند، نه چهار سرویس مستقل.</p><hr class="voice-divider"><h2 class="voice-heading">صدای ایجنت انتخاب‌شده</h2><p id="voiceProfileInfo"></p><button id="testVoice" type="button">▶ تست صدای ایجنت</button><p class="voice-hint" id="voiceCapability"></p></div></div>
 <div class="overlay" id="projectsOverlay" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="dial workspace">
 <div class="ws-head"><div><h2 id="projectsTitle">فضای پروژه‌ها</h2><p>اسکریپت‌ها، ایده‌ها و وظایف · ذخیره روی همین دستگاه</p></div><button id="closeProjects" type="button">بازگشت ✕</button></div>
 <div class="ws-tabs" role="group" aria-label="بخش پروژه‌ها"><button id="tabScripts" type="button" aria-pressed="true">کد بازی و وب</button><button id="tabIdeas" type="button" aria-pressed="false">ایده‌ها و یادداشت‌ها</button><button id="tabTasks" type="button" aria-pressed="false">وظایف پروژه</button></div>
@@ -588,6 +593,107 @@ window.tvResponse=(id,data)=>{let p=requestMap.get(id);if(!p)return;clearTimeout
 // Never send API keys to this page. No online AI is bundled in this HTML.
 const BRAIN_ORIGIN_KEY='jarvis-brain-origin-v094';
 let brainHistory=[],connecting=false;
+// Phase 1: authenticated, opt-in audio and agent transport. No provider keys or mock responses.
+let phaseCaps=new Set(),phaseProof=new Set(),phaseEpoch=0,phaseRecord=null,phaseOutput=null,ttsAnalyser=null;
+const phaseRequests=new Set();
+const phaseNames={transcribe_v1:'تشخیص گفتار',speech_v1:'صدای طبیعی',agent_task_v1:'اجرای ایجنت'};
+function phaseStatus(){
+ const rows=[['مغز مرکزی',connected&&verifiedAPI?(phaseProof.has('chat')?'پاسخ واقعی دریافت شد':'سرور تأیید شد؛ هنوز پاسخ دریافت نشده'):'Disconnected / نیاز به اتصال سرور']];
+ for(const [key,label] of Object.entries(phaseNames))rows.push([label,phaseAvailable(key)?(phaseProof.has(key)?'پاسخ معتبر دریافت شد':'آماده درخواست؛ هنوز تست نشده'):'Disconnected / نیاز به اتصال سرور سازگار']);
+ rows.push(['مکالمه صوتی نوبتی',phaseAvailable('transcribe_v1')&&phaseAvailable('speech_v1')?'آماده ضبط، ارسال و پاسخ نوبتی':'Disconnected / نیاز به اتصال سرور']);
+ for(const id of ['phaseCapabilities','phaseVoiceStatus','phaseAgentStatus']){const el=$(id);if(el)el.textContent=rows.map(([a,b])=>a+': '+b).join('\n')}
+}
+function phaseAvailable(cap){return !native&&connected&&verifiedAPI&&!!endpoint&&!!sessionToken&&$('brainConsent').checked&&phaseCaps.has(cap)}
+function phaseAudioReady(cap){return phaseAvailable(cap)&&$('phaseAudioConsent').checked}
+function phaseReset(){phaseEpoch++;for(const ctrl of phaseRequests)ctrl.abort();phaseRequests.clear();phaseCaps.clear();phaseProof.clear();cancelPhaseRecording();cleanPhaseOutput();if($('phaseAudioConsent'))$('phaseAudioConsent').checked=false}
+async function phaseRequest(cap,path,body){
+ if(!phaseAvailable(cap))throw Error('Disconnected');
+ const epoch=phaseEpoch,ctrl=new AbortController();phaseRequests.add(ctrl);
+ const timer=setTimeout(()=>ctrl.abort(),30000);
+ try{
+  const res=await fetch(endpoint+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify(body),cache:'no-store',redirect:'error',credentials:'omit',signal:ctrl.signal});
+  if(!res.ok)throw Error('Server request failed');
+  const raw=await res.text();if(raw.length>12000000)throw Error('Response too large');
+  const data=JSON.parse(raw);
+  if(epoch!==phaseEpoch||!phaseAvailable(cap)||data?.safe!==true)throw Error('Connection changed or invalid safe response');
+  return data;
+ }finally{clearTimeout(timer);phaseRequests.delete(ctrl)}
+}
+function phaseUnlockAudio(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')void audioCtx.resume().catch(()=>{})}catch{}
+}
+function cancelPhaseRecording(){
+ const rec=phaseRecord;phaseRecord=null;if(!rec)return;
+ clearTimeout(rec.timer);rec.cancelled=true;try{if(rec.recorder?.state!=='inactive')rec.recorder?.stop()}catch{};rec.stream?.getTracks().forEach(t=>t.stop());
+}
+function finishPhaseRecording(){const rec=phaseRecord;if(!rec||!rec.recorder||rec.recorder.state!=='recording')return;clearTimeout(rec.timer);rec.recorder.stop()}
+function phaseBlob64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('Audio read failed'));r.readAsDataURL(blob)})}
+async function phaseListen(){
+ if(phaseRecord){finishPhaseRecording();return}
+ if(busy||connecting)return;
+ if(mode==='speaking')stopVoice();if(mode==='listening')stopListen();
+ if(!phaseAudioReady('transcribe_v1')||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){note('ضبط صوت سرور فعال نیست یا دستگاه پشتیبانی نمی‌کند.');return}
+ if(!confirm('حداکثر ۸ ثانیه صوت میکروفون به سرور مورد اعتماد ارسال می‌شود. بعد از توقف ضبط، متن برای تأیید نمایش داده می‌شود. ادامه؟'))return;
+ phaseUnlockAudio();const rec={epoch:phaseEpoch,stream:null,recorder:null,chunks:[],timer:0,cancelled:false,language:lang};phaseRecord=rec;
+ nativeSamples=[];actualSignal=false;setMode('listening','در انتظار مجوز میکروفون');voiceStatus('در حال ضبط؛ برای پایان روی هسته بزنید.',0);
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  if(phaseRecord!==rec||rec.cancelled||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
+  rec.stream=stream;capture=stream;
+  if(audioCtx){try{micSource=audioCtx.createMediaStreamSource(stream);micAnalyser=audioCtx.createAnalyser();micAnalyser.fftSize=512;micSource.connect(micAnalyser);actualSignal=true;speechSource='MIC RMS · REAL LEVEL'}catch{}}
+  const codec=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
+  const mr=codec?new MediaRecorder(stream,{mimeType:codec,audioBitsPerSecond:64000}):new MediaRecorder(stream);rec.recorder=mr;
+  mr.ondataavailable=e=>{if(e.data.size)rec.chunks.push(e.data)};
+  mr.onerror=()=>{if(phaseRecord===rec){stopListen();voiceStatus('ضبط صوت ناموفق بود.')}};
+  mr.onstop=async()=>{
+   if(phaseRecord!==rec||rec.cancelled)return;
+   phaseRecord=null;clearTimeout(rec.timer);stopListen();busy=true;setMode('processing','در حال تبدیل صوت واقعی به متن');
+   try{
+    const blob=new Blob(rec.chunks,{type:mr.mimeType||rec.chunks[0]?.type||''});
+    if(!blob.size||blob.size>2000000||!/^audio\/(webm|mp4|ogg|wav|mpeg)(;|$)/i.test(blob.type))throw Error('Audio format');
+    const audio_base64=await phaseBlob64(blob);
+    if(document.hidden||!phaseAudioReady('transcribe_v1')||rec.epoch!==phaseEpoch)throw Error('Cancelled');
+    const data=await phaseRequest('transcribe_v1','/api/transcribe',{audio_base64,mime_type:blob.type,language:rec.language});
+    if(!phaseAudioReady('transcribe_v1')||document.hidden||rec.epoch!==phaseEpoch||typeof data.text!=='string'||!data.text.trim())throw Error('No transcript');
+    phaseProof.add('transcribe_v1');phaseStatus();busy=false;setMode('standby');endDirectSession();$('command').value=data.text.trim().slice(0,800);showPanel('commandOverlay');note('متن واقعی دریافت شد؛ برای ارسال به مغز مرکزی تأیید کنید.');
+   }catch{setMode('standby');voiceStatus('تبدیل صوت به متن انجام نشد؛ اتصال و مجوز را بررسی کنید.');note('تبدیل صوت به متن انجام نشد.')}finally{busy=false}
+  };
+  mr.start();rec.timer=setTimeout(()=>{if(phaseRecord===rec)finishPhaseRecording()},8000);
+ }catch{if(phaseRecord===rec){stopListen();voiceStatus('میکروفون یا ضبط در دسترس نیست.');note('میکروفون یا ضبط در دسترس نیست.')}}
+}
+function cleanPhaseOutput(){
+ const out=phaseOutput;phaseOutput=null;ttsAnalyser=null;if(!out)return;
+ clearTimeout(out.timer);if(out.audio){out.audio.onended=null;out.audio.onerror=null;out.audio.onplaying=null;out.audio.onpause=null;out.audio.pause();out.audio.removeAttribute('src')}
+ try{out.source?.disconnect();out.analyser?.disconnect()}catch{}if(out.url)URL.revokeObjectURL(out.url);
+ if(spokenMode==='remote'){spokenMode='';actualSignal=false}
+}
+async function phaseSpeak(text,role,options){
+ if(mode==='speaking')stopVoice();phaseUnlockAudio();
+ const id=++generation,epoch=phaseEpoch,out={audio:null,url:'',source:null,analyser:null,timer:0};phaseOutput=out;spokenMode='remote';actualSignal=false;setMode('speaking','در انتظار صدای سرور');
+ const current=()=>phaseOutput===out&&id===generation&&epoch===phaseEpoch&&phaseAudioReady('speech_v1')&&!document.hidden;
+ const finish=(error)=>{if(phaseOutput!==out)return;cleanPhaseOutput();setMode('standby');if(error)speechStatus('صدای سرور پخش نشد؛ پاسخ متنی حفظ شد.',options.displayText||text)};
+ try{
+  const data=await phaseRequest('speech_v1','/api/speech',{text:text.slice(0,5000),language:options.language||responseLanguage(),agent:role});
+  if(!current())throw Error('Cancelled');
+  if(typeof data.audio_base64!=='string'||data.audio_base64.length>10000000||!['audio/mpeg','audio/mp4','audio/wav','audio/webm','audio/ogg'].includes(data.mime_type))throw Error('Invalid audio');
+  const bytes=Uint8Array.from(atob(data.audio_base64),c=>c.charCodeAt(0));if(!bytes.length)throw Error('Empty audio');
+  out.url=URL.createObjectURL(new Blob([bytes],{type:data.mime_type}));const audio=new Audio(out.url);out.audio=audio;
+  if(!audioCtx)throw Error('AudioContext unavailable');
+  await audioCtx.resume();if(!current())throw Error('Cancelled');
+  out.source=audioCtx.createMediaElementSource(audio);out.analyser=audioCtx.createAnalyser();out.analyser.fftSize=512;out.source.connect(out.analyser);out.analyser.connect(audioCtx.destination);ttsAnalyser=out.analyser;
+  audio.onplaying=()=>{if(current()){actualSignal=true;speechSource='TTS RMS · REAL LEVEL';setMode('speaking');phaseProof.add('speech_v1');phaseStatus()}};
+  audio.onpause=()=>{actualSignal=false};audio.onended=()=>finish(false);audio.onerror=()=>finish(true);
+  out.timer=setTimeout(()=>finish(true),90000);await audio.play();
+ }catch{finish(true)}
+}
+async function phaseAgentTask(role,title){
+ if(!phaseAvailable('agent_task_v1'))throw Error('Disconnected / نیاز به اتصال سرور');
+ if(!['code','test','report'].includes(role)||typeof title!=='string'||!title.trim()||title.length>240)throw Error('Invalid task');
+ const data=await phaseRequest('agent_task_v1','/api/agent-task',{role,task:title,language:responseLanguage(),approval:'draft-only'});
+ if(data.status!=='completed'||typeof data.result!=='string'||!data.result.trim())throw Error('No completed result');
+ phaseProof.add('agent_task_v1');phaseStatus();return data.result.slice(0,8000)
+}
+
 function baseUrl(s){const u=new URL(String(s).trim());if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||u.protocol!=='https:')throw Error('HTTPS origin required');return u.origin}
 function openOverlay(id){return showPanel(id)}
 function closeOverlay(id,focus){return hidePanel(id)}
@@ -596,13 +702,13 @@ function clearMemory(){brainHistory=[];memoryUI()}
 function rememberExchange(question,answer){brainHistory=brainHistory.concat([{role:'user',content:question},{role:'assistant',content:answer}]).slice(-8);memoryUI()}
 function validBrainStatus(d){return !!d&&d.ready===true&&d.verified===true&&d.policy==='teen-safe-v1'&&d.historySupported===true&&Array.isArray(d.agents)&&ROLE.every(r=>d.agents.includes(r.id))}
 function saveBrainOrigin(){const raw=$('endpoint').value.trim();if(!raw){localStorage.removeItem(BRAIN_ORIGIN_KEY);return ''}const b=baseUrl(raw);localStorage.setItem(BRAIN_ORIGIN_KEY,b);$('endpoint').value=b;return b}
-function resetBrain(){sessionToken='';endpoint='';clearMemory();updateAPI(false)}
+function resetBrain(){phaseReset();sessionToken='';endpoint='';clearMemory();updateAPI(false);phaseStatus()}
 $('settings').onclick=()=>{if(tvVoiceMode)return;refreshVoiceInfo();openOverlay('connectOverlay')};
 $('closeConnect').onclick=()=>closeOverlay('connectOverlay','settings');
 try{$('endpoint').value=localStorage.getItem(BRAIN_ORIGIN_KEY)||''}catch{}
 $('saveEndpoint').onclick=()=>{if(tvVoiceMode||busy||connecting)return;try{const b=saveBrainOrigin();if(b!==endpoint)resetBrain();$('connectResult').textContent=b?'آدرس ذخیره شد؛ برای شروع اتصال آن را بررسی کنید.':'آدرس پاک شد.'}catch{$('connectResult').textContent='آدرس HTTPS معتبر سرور را وارد کنید.'}};
 $('clearBrainMemory').onclick=()=>{if(!busy&&!connecting&&!tvVoiceMode)clearMemory()};
-$('connect').onclick=async()=>{if(tvVoiceMode||busy||connecting||mode==='listening'||mode==='speaking')return;if(!$('brainConsent').checked){$('connectResult').textContent='ابتدا رضایت ارسال متن را تأیید کنید.';return}connecting=true;$('connect').disabled=true;$('connectResult').textContent='در حال بررسی اتصال امن…';try{resetBrain();const b=saveBrainOrigin(),tok=$('pairToken').value.trim();if(!b||tok.length<24)throw Error('Pairing required');const d=await bounded(bridgeRequest('GET',b+'/api/status',tok),8000);if(!validBrainStatus(d))throw Error('Incompatible brain');endpoint=b;sessionToken=tok;$('pairToken').value='';updateAPI(true,true);setMode('standby');$('connectResult').textContent='مغز آنلاین متصل شد؛ چهار شخصیت آماده‌اند.';beep('ok')}catch{resetBrain();$('connectResult').textContent='مغز آنلاین در دسترس نیست؛ سرور یا قرارداد ایمن تأیید نشد.';setMode('standby')}finally{connecting=false;$('connect').disabled=false;$('pairToken').value=''}};
+$('connect').onclick=async()=>{if(tvVoiceMode||busy||connecting||mode==='listening'||mode==='speaking')return;if(!$('brainConsent').checked){$('connectResult').textContent='ابتدا رضایت ارسال متن را تأیید کنید.';return}connecting=true;$('connect').disabled=true;$('connectResult').textContent='در حال بررسی اتصال امن…';try{resetBrain();const b=saveBrainOrigin(),tok=$('pairToken').value.trim();if(!b||tok.length<24)throw Error('Pairing required');const d=await bounded(bridgeRequest('GET',b+'/api/status',tok),8000);if(!validBrainStatus(d))throw Error('Incompatible brain');endpoint=b;sessionToken=tok;phaseCaps=new Set(Array.isArray(d.capabilities)?d.capabilities.filter(x=>Object.hasOwn(phaseNames,x)):[]);$('pairToken').value='';updateAPI(true,true);phaseStatus();setMode('standby');$('connectResult').textContent='سرور قرارداد ایمن را تأیید کرد؛ عملکرد واقعی هر قابلیت با درخواست بررسی می‌شود.';beep('ok')}catch{resetBrain();$('connectResult').textContent='مغز آنلاین در دسترس نیست؛ سرور یا قرارداد ایمن تأیید نشد.';setMode('standby')}finally{connecting=false;$('connect').disabled=false;$('pairToken').value=''}};
 $('disconnect').onclick=()=>{if(tvVoiceMode||busy||connecting)return;resetBrain();$('pairToken').value='';$('brainConsent').checked=false;setMode('standby');$('connectResult').textContent='اتصال و حافظه نشست پاک شد.'};
 function local094(t){
  const q=normalize09(t).replace(/\s+/g,' ').trim();
@@ -618,9 +724,9 @@ function local094(t){
  return null
 }
 function answer094(t,fa,en,online=false){const r=ROLE[selected];const language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();const displayed=language==='en-US'&&en?en:fa;addLine(r.id.toUpperCase()+(online?' / ONLINE':' / LOCAL'),displayed);setMode('standby');showReply(displayed,voiceOnly()?11000:14000);if(voiceOn)speak(displayed,r.id,{language:online?(/[\u0600-\u06ff]/.test(displayed)?'fa-IR':'en-US'):language,displayText:displayed})}
-function offline094(){const msg='مغز آنلاین در دسترس نیست';addLine('SYSTEM',msg);setMode('warning');showReply(msg,6000);if(voiceOn){speak(responseLanguage()==='en-US'?'The online brain is unavailable.':msg,ROLE[selected].id,{language:responseLanguage(),displayText:msg});if(mode==='speaking')brainState('warning')}}
+function offline094(){const msg='Disconnected / نیاز به اتصال سرور';addLine('SYSTEM',msg);setMode('warning');showReply(msg,6000);if(voiceOn){speak(responseLanguage()==='en-US'?'The online brain is unavailable.':msg,ROLE[selected].id,{language:responseLanguage(),displayText:msg});if(mode==='speaking')brainState('warning')}}
 async function send(t){t=String(t||'').trim().slice(0,1600);if(!t||busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();hidePanel('commandOverlay');clearBrainReply();$('command').value='';addLine('PENDAR',t,'mine');const local=local094(t);if(local){if(!local.silent)answer094(t,local.fa,local.en);return}if(!connected||!verifiedAPI||!endpoint||!sessionToken||!$('brainConsent').checked){offline094();return}
- busy=true;const r=ROLE[selected],language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();setMode('processing');try{const body={message:t,agent:r.id,history:brainHistory.slice(-8),systemPrompt:r.systemPrompt,language};const d=await bounded(bridgeRequest('POST',endpoint+'/api/chat',sessionToken,body),12000);if(!d||d.safe!==true||typeof d.text!=='string'||!d.text.trim())throw Error('Invalid safe response');const reply=d.text.trim().slice(0,5000);rememberExchange(t,reply);answer094(t,reply,null,true)}catch{resetBrain();offline094()}finally{busy=false}
+ busy=true;const r=ROLE[selected],language=speechLanguage==='auto'?(/[\u0600-\u06ff]/.test(t)?'fa-IR':'en-US'):responseLanguage();setMode('processing');try{const body={message:t,agent:r.id,history:brainHistory.slice(-8),systemPrompt:r.systemPrompt,language};const d=await bounded(bridgeRequest('POST',endpoint+'/api/chat',sessionToken,body),12000);if(!d||d.safe!==true||typeof d.text!=='string'||!d.text.trim())throw Error('Invalid safe response');const reply=d.text.trim().slice(0,5000);phaseProof.add('chat');phaseStatus();rememberExchange(t,reply);answer094(t,reply,null,true)}catch{resetBrain();offline094()}finally{busy=false}
 }
 $('commandForm').onsubmit=e=>{e.preventDefault();send($('command').value)};
 // V0.9.6 — supported speech routes only; no undocumented streaming URL or key.
@@ -667,7 +773,7 @@ function failSpeechRoute(id){
  else{try{window.speechSynthesis?.cancel()}catch{}runSpeechRoute(id)}
 }
 function speak(t,role=ROLE[selected].id,options={}){
- const text=String(t||'').trim();if(!text)return;
+ const text=String(t||'').trim();if(!text)return;if(phaseAudioReady('speech_v1')){void phaseSpeak(text,role,options);return}
  if(mode==='speaking')stopVoice();
  const r=ROLE.find(x=>x.id===role)||ROLE[0],id=++generation,language=options.language||(/[\u0600-\u06ff]/.test(text)?'fa-IR':'en-US');
  nativeSamples=[];actualSignal=false;lastAudioAt=0;speechBoundaryAt=0;speechSource='';setMode('speaking','پخش صدای '+r.id);
@@ -676,7 +782,7 @@ function speak(t,role=ROLE[selected].id,options={}){
  speechJob={role:r,language,routes,ticket:0,displayText:options.displayText||text};runSpeechRoute(id);
 }
 function speakPreferred(fa,en,role=ROLE[selected].id){const language=responseLanguage();if(language==='en-US'&&en)speak(en,role,{language:'en-US',displayText:fa});else speak(fa,role,{language:'fa-IR',english:en,displayText:fa})}
-function stopVoice(){++generation;clearTimeout(speechWatch);speechJob=null;const old=spokenMode;spokenMode='';if(old==='native'&&native)try{AndroidTV.stopSpeech()}catch{};try{window.speechSynthesis?.cancel()}catch{}actualSignal=false;speechBoundaryAt=0;setMode('standby')}
+function stopVoice(){cleanPhaseOutput();++generation;clearTimeout(speechWatch);speechJob=null;const old=spokenMode;spokenMode='';if(old==='native'&&native)try{AndroidTV.stopSpeech()}catch{};try{window.speechSynthesis?.cancel()}catch{}actualSignal=false;speechBoundaryAt=0;setMode('standby')}
 function voiceTest(language){if(busy||mode==='listening')return;const r=ROLE[selected];if(language==='fa-IR')speak(r.sampleFa,r.id,{language,english:r.sampleEn});else speak(r.sampleEn,r.id,{language:'en-US'})}
 $('testVoice').onclick=()=>voiceTest(responseLanguage());
 $('testVoiceFa').onclick=()=>voiceTest('fa-IR');$('testVoiceEn').onclick=()=>voiceTest('en-US');$('stopVoiceTest').onclick=stopVoice;
@@ -706,7 +812,7 @@ async function attachMicLevel(run){
  }catch{stream?.getTracks().forEach(t=>t.stop())}
 }
 function acceptTranscript(t){t=String(t||'').trim().slice(0,800);const cleaned=t.replace(/^(?:hey\s+)?(?:jarvis|جارویس)\s*[,،:：-]?\s*/i,'').trim();if(!cleaned){if(voiceOnly())voiceStatus('فرمانی تشخیص داده نشد؛ دوباره OK بزنید.');else{showPanel('commandOverlay');note('فرمان خود را بگویید یا تایپ کنید.')}return}$('command').value=cleaned;addLine('VOICE INPUT',cleaned,'mine');if(voiceOnly()){send(cleaned);return}if(connected){showPanel('commandOverlay');note('برای تأیید ارسال فرمان، SEND را بزنید.')}else send(cleaned)}
-async function startListen(){if(busy||connecting)return;if(mode==='speaking')stopVoice();if(mode==='listening'){stopListen();if(voiceOnly())voiceStatus('گوش دادن متوقف شد.');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!native&&!SR){listenFailed('این مرورگر رابط تشخیص گفتار ندارد. [API unavailable]');return}if(native&&typeof AndroidTV.listen!=='function'){listenFailed('میکروفون بومی در دسترس نیست.');return}
+async function startListen(){if(phaseRecord){finishPhaseRecording();return}if(phaseAudioReady('transcribe_v1')&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia)return phaseListen();if(busy||connecting)return;if(mode==='speaking')stopVoice();if(mode==='listening'){stopListen();if(voiceOnly())voiceStatus('گوش دادن متوقف شد.');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!native&&!SR){listenFailed('این مرورگر رابط تشخیص گفتار ندارد. [API unavailable]');return}if(native&&typeof AndroidTV.listen!=='function'){listenFailed('میکروفون بومی در دسترس نیست.');return}
 const run=++listenGeneration;nativeSamples=[];lastAudioAt=0;actualSignal=false;speechSource='';setMode('listening','برای گفتن فرمان صحبت کنید');$('mic').textContent='■ توقف';if(tvVoiceMode){$('voiceStatus').hidden=true}else if(voiceOnly())voiceStatus('در انتظار فرمان صوتی…',0);
 if(native){try{AndroidTV.listen(lang);if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد؛ دوباره OK بزنید.')},45000)}catch{listenFailed('میکروفون در دسترس نیست.')}return}
 if(!window.confirm('برای تشخیص فرمان، مرورگر ممکن است صدا را به سرویس گفتار سیستم ارسال کند. ادامه می‌دهید؟')){stopListen();if(voiceOnly())voiceStatus('میکروفون فعال نشد.');return}
@@ -719,7 +825,7 @@ recognition.start();
 if(!mobileSpeechCapture())void attachMicLevel(run);
 if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد. [timeout · '+lang+']')},30000);
 }catch(e){listenFailed(recognitionError(e?.name))}}
-function stopListen(){++listenGeneration;clearTimeout(listenTimer);if(mode==='listening')setMode('standby');if(native){try{AndroidTV.stopListening()}catch{}}else{let old=recognition;recognition=null;try{old?.abort()}catch{}capture?.getTracks().forEach(t=>t.stop());capture=null;try{micSource?.disconnect()}catch{}micSource=null;micAnalyser=null}actualSignal=false;speechSource='';$('mic').textContent='🎙 گوش دادن'}
+function stopListen(){cancelPhaseRecording();++listenGeneration;clearTimeout(listenTimer);if(mode==='listening')setMode('standby');if(native){try{AndroidTV.stopListening()}catch{}}else{let old=recognition;recognition=null;try{old?.abort()}catch{}capture?.getTracks().forEach(t=>t.stop());capture=null;try{micSource?.disconnect()}catch{}micSource=null;micAnalyser=null}actualSignal=false;speechSource='';$('mic').textContent='🎙 گوش دادن'}
 $('mic').onclick=startListen;
 function syncCommandSpeechLang(){$('qVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English'}
 $('qVoiceLang').onclick=()=>{$('voiceLang').click();syncCommandSpeechLang()};
@@ -751,7 +857,7 @@ const coreDust=Array.from({length:120},()=>({a:coreRandom()*CTAU,b:coreRandom()*
 const coreFilaments=Array.from({length:18},(_,j)=>({angle:j*CTAU/18,phase:coreRandom()*CTAU,tilt:.55+.4*coreRandom()}));
 const pointBins=Array.from({length:9},()=>[]),goldBins=Array.from({length:7},()=>[]);
 const waveArray=new Uint8Array(512);
-function coreAudioLevel(){if(micAnalyser&&mode==='listening'){micAnalyser.getByteTimeDomainData(waveArray);let sum=0;for(let i=0;i<waveArray.length;i++){const v=(waveArray[i]-128)/128;sum+=v*v}return Math.min(1,Math.max(0,Math.sqrt(sum/waveArray.length)-.012)*4.6)}if(actualSignal&&nativeSamples.length)return nativeSamples[nativeSamples.length-1]*Math.exp(-Math.max(0,performance.now()-lastAudioAt-160)/260);return 0}
+function coreAudioLevel(){const analyser=mode==='listening'?micAnalyser:mode==='speaking'?ttsAnalyser:null;if(analyser){analyser.getByteTimeDomainData(waveArray);let sum=0;for(let i=0;i<waveArray.length;i++){const v=(waveArray[i]-128)/128;sum+=v*v}return Math.min(1,Math.max(0,Math.sqrt(sum/waveArray.length)-.012)*4.6)}if(actualSignal&&nativeSamples.length)return nativeSamples[nativeSamples.length-1]*Math.exp(-Math.max(0,performance.now()-lastAudioAt-160)/260);return 0}
 function coreRotation(t){return{c:Math.cos(t*.18),s:Math.sin(t*.18),ct:Math.cos(.20+Math.sin(t*.31)*.13),st:Math.sin(.20+Math.sin(t*.31)*.13)}}
 function coreProject(x,y,z,r,rot){let xx=x*rot.c+z*rot.s,zz=z*rot.c-x*rot.s,yy=y*rot.ct-zz*rot.st;zz=y*rot.st+zz*rot.ct;const perspective=4.8/(4.8-zz);return{x:CCX+xx*r*perspective,y:CCY-yy*r*perspective,z:zz,k:perspective}}
 function coreWave(p,t,power){return 1+.055*Math.sin(p.y*12+p.a*3-t*2.4)+.032*Math.sin(p.a*7+p.y*5+t*1.6)+power*(.115+.10*Math.sin(p.y*13-t*7+p.a*2))}
@@ -981,14 +1087,14 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <nav id="dDrawerNav" aria-label="پنل‌ها">
 <div class="d-nav-group"><span class="d-nav-label">فرمان</span><div class="d-nav-cells"><button id="dCommand">فرمان / تایپ</button><button data-dpanel="dVoice">صدا</button><button id="dAgents">هوش مصنوعی‌ها</button><button data-dpanel="dHistory">تاریخچه فرمان</button></div></div>
 <div class="d-nav-group"><span class="d-nav-label">پروژه</span><div class="d-nav-cells"><button data-dpanel="dMemory">حافظه / JSON</button><button data-dpanel="dHardware">سخت‌افزار</button><button data-dpanel="dRoutines">روتین‌ها / چاپ</button><button data-dpanel="dAgentCenter">ایجنت‌ها</button></div></div>
-<div class="d-nav-group"><span class="d-nav-label">سیستم</span><div class="d-nav-cells"><button id="dSettings">تنظیمات</button><button data-dpanel="dUpdates">آپدیت</button></div></div>
+<div class="d-nav-group"><span class="d-nav-label">سیستم</span><div class="d-nav-cells"><button id="dSettings">تنظیمات</button><button data-dpanel="dUpdates">آپدیت</button><button id="phaseCamera">دوربین</button></div></div>
 </nav>
 <p id="dRuntime" hidden></p>
-<section class="d-card" id="dVoice"><h2>فرمان صوتی</h2><div class="d-actions"><button id="dMic" class="d-primary" style="min-height:70px;flex:1;font-size:18px">🎙 شروع گفتار</button><button id="dMute" aria-pressed="false">بی‌صدا</button><button id="dVoiceLang">FA / فارسی</button></div><p id="dVoiceStatus" role="status"></p><p class="d-muted">تشخیص گفتار و صدای فارسی به دستگاه وابسته است. در گوشی، سرویس گفتار به‌تنهایی میکروفون را می‌گیرد تا تداخل ایجاد نشود؛ اگر سطح واقعی صوت قابل دریافت نباشد هسته ثابت می‌ماند. در صورت خطا زبان انگلیسی یا میکروفون کیبورد را امتحان کنید.</p></section>
+<section class="d-card" id="dVoice"><h2>فرمان صوتی</h2><div class="d-actions"><button id="dMic" class="d-primary" style="min-height:70px;flex:1;font-size:18px">🎙 شروع گفتار</button><button id="dMute" aria-pressed="false">بی‌صدا</button><button id="dVoiceLang">FA / فارسی</button></div><p id="dVoiceStatus" role="status"></p><pre id="phaseVoiceStatus" class="phase-status"></pre><button id="phaseVoiceConnect" type="button">تنظیم اتصال صوتی</button><p class="d-muted">تشخیص گفتار و صدای فارسی به دستگاه وابسته است. در گوشی، سرویس گفتار به‌تنهایی میکروفون را می‌گیرد تا تداخل ایجاد نشود؛ اگر سطح واقعی صوت قابل دریافت نباشد هسته ثابت می‌ماند. در صورت خطا زبان انگلیسی یا میکروفون کیبورد را امتحان کنید.</p></section>
 <section class="d-card" id="dMemory"><h2>حافظه پروژه</h2><div class="d-grid"><div class="d-field"><label for="dProject">نام پروژه</label><input id="dProject" maxlength="120" placeholder="نام پروژه"></div><div class="d-field"><label for="dProgress">وضعیت پروژه</label><input id="dProgress" maxlength="500" placeholder="آخرین وضعیت واقعی"></div></div>
 <label for="dNewTask">کار باقی‌مانده</label><div class="d-actions"><input id="dNewTask" maxlength="240" placeholder="کار جدید" style="flex:1"><button id="dAddTask">افزودن</button></div><div id="dTasks"></div>
 <div class="d-grid"><div><label for="dParts">یادداشت قطعات و چاپ</label><textarea id="dParts" maxlength="16000" placeholder="قطعات، قیمت‌های واقعی و اندازه‌ها"></textarea></div><div><label for="dDecisions">تصمیم‌های قبلی</label><textarea id="dDecisions" maxlength="16000" placeholder="تصمیم‌های خودت"></textarea></div></div>
-<div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details class="d-json-disclosure"><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p><p class="d-muted">فرمان‌های محلی: «یادداشت پروژه: …»، «کار اضافه کن: …»، «وضعیت پروژه چیه؟»، «کارهای باقی مانده»، «یادداشت های پروژه».</p></section>
+<div class="d-actions"><button id="dLegacy">فضای پروژه‌های قبلی</button><button id="dExport">خروجی JSON</button><button id="dImport">ورودی JSON</button><input type="file" id="dFile" accept=".json,application/json" hidden></div><details class="d-json-disclosure"><summary>کپی / پیست JSON</summary><textarea id="dJson" class="d-json" maxlength="150000" aria-label="متن JSON"></textarea><button id="dImportText">وارد کردن متن</button></details><button id="dClearProject" type="button">حذف حافظه پروژه</button><p id="dMemoryStatus" class="d-status" role="status"></p><p class="d-muted">ذخیره فقط روی همین مرورگر؛ خروجی شامل کلید اتصال یا تاریخچه گفت‌وگو نیست.</p><p class="d-muted">فرمان‌های محلی: «یادداشت پروژه: …»، «کار اضافه کن: …»، «وضعیت پروژه چیه؟»، «کارهای باقی مانده»، «یادداشت های پروژه».</p></section>
 <section class="d-card" id="dHardware"><h2>ماژول‌های ربات</h2><div id="dHardwareCards" class="d-grid"></div><details><summary>تنظیم اتصال تله‌متری</summary><label for="dTelemetryUrl">Endpoint خواندنی (HTTPS)</label><input id="dTelemetryUrl" type="url" placeholder="https://your-server.example/api/telemetry" autocomplete="off"><div class="d-actions"><button id="dTelemetryConnect">اتصال و بررسی</button><button id="dTelemetryDisconnect">قطع اتصال</button></div><p class="d-muted">فقط سرور مورد اعتماد با CORS و داده واقعی. هیچ کنترل سخت‌افزاری، شارژ یا ارسال فرمان انجام نمی‌شود. آدرس روی دستگاه ذخیره می‌شود. خروجی نمونه صرفاً قرارداد داده است.</p><details><summary>قرارداد تله‌متری</summary><pre style="white-space:pre-wrap;direction:ltr;font-size:12px">GET /api/telemetry
 { "schema": 1, "observedAt": ISO-8601,
   "modules": {
@@ -1002,8 +1108,8 @@ if(native&&AndroidTV.hudReady)AndroidTV.hudReady();
 <div class="d-grid"><div><label for="dPrinterBudget">بودجه ELEGOO Neptune 3 Pro</label><input id="dPrinterBudget" inputmode="decimal" maxlength="100" placeholder="مبلغ و ارز موردنظر"></div><div><label for="dPlaBudget">بودجه PLA Matte مشکی</label><input id="dPlaBudget" inputmode="decimal" maxlength="100" placeholder="مبلغ و ارز موردنظر"></div></div>
 <label for="dReminderLabel">یادآور محلی</label><select id="dReminderLabel"><option value="printer">بودجه پرینتر</option><option value="pla">بودجه فیلامنت</option></select><label for="dReminderDate">تاریخ و ساعت یادآور</label><input type="datetime-local" id="dReminderDate"><div class="d-actions"><button id="dSetReminder">ثبت یادآور</button><button id="dCancelReminder">حذف یادآور</button></div><p id="dReminderStatus" role="status"></p><p class="d-muted">یادآور فقط هنگام باز بودن صفحه یا برگشت به آن نمایش داده می‌شود.</p>
 <h3>چک‌لیست برنامه‌ریزی چاپ</h3><div id="dPrintChecks"></div><button id="dResetChecks">پاک کردن تیک‌ها</button><p id="dRoutineSave" role="status"></p></section>
-<section class="d-card" id="dAgentCenter"><h2>تقسیم وظایف ایجنت‌ها</h2><p class="d-muted">تابلوی محلی برای پیگیری کارها؛ ارسال خودکار به ایجنت خارجی یا اجرای واقعی وظیفه در پس‌زمینه انجام نمی‌شود.</p>
-<label for="dAgentRole">مسئول</label><select id="dAgentRole"><option value="code">کد</option><option value="test">تست</option><option value="report">گزارش</option></select><label for="dAgentTask">وظیفه</label><input id="dAgentTask" maxlength="240" placeholder="شرح وظیفه واقعی"><button id="dAgentAdd">ثبت وظیفه</button><div id="dAgentList"></div><p id="dAgentStatus" role="status"></p></section>
+<section class="d-card" id="dAgentCenter"><h2>تقسیم وظایف ایجنت‌ها</h2><p class="d-muted">وظایف محلی یا درخواست واقعی به سرور متصل؛ نتیجه سرور ابتدا پیش‌نویس است و به تأیید دستی نیاز دارد.</p>
+<label for="dAgentRole">مسئول</label><select id="dAgentRole"><option value="code">کد</option><option value="test">تست</option><option value="report">گزارش</option></select><label for="dAgentTask">وظیفه</label><input id="dAgentTask" maxlength="240" placeholder="شرح وظیفه واقعی"><button id="dAgentAdd">ثبت وظیفه</button><pre id="phaseAgentStatus" class="phase-status"></pre><div id="dAgentList"></div><p id="dAgentStatus" role="status"></p></section>
 <section class="d-card" id="dUpdates"><h2>به‌روزرسانی آزمایشی</h2><p id="dUpdateStatus" role="status">در انتظار بررسی…</p><p id="dUpdateChecked"></p><button id="dUpdateNow">بررسی نسخه</button><p class="d-muted">هر ۱۲۰ ثانیه و هنگام بازگشت به صفحه. دانلود نسخه جدید فقط پس از تأیید شماره نسخه و در صورت نبود کار فعال انجام می‌شود.</p></section>
 <section class="d-card" id="dHistory"><h2>فرمان‌های اخیر</h2><p class="d-muted">متن فرمان‌ها فقط روی همین دستگاه ذخیره می‌شود؛ می‌توانی آن را پاک کنی.</p><ul id="dHistoryList"></ul><button id="dClearHistory">پاک کردن تاریخچه فرمان</button><p id="dHistoryStatus" role="status"></p><label><input type="checkbox" id="dSaveReplies"> ذخیره پاسخ‌های مکالمه روی همین دستگاه (اختیاری)</label><p class="d-muted">این آرشیو خودکار به سرور ارسال نمی‌شود؛ اطلاعات خصوصی وارد نکن.</p><ul id="dReplyArchive"></ul><button id="dClearReplies">پاک کردن پاسخ‌های ذخیره‌شده</button><p id="dReplyArchiveStatus" role="status"></p></section>
 </div></main>
@@ -1035,7 +1141,7 @@ function exportText(){const text=JSON.stringify(state,null,2);el('dJson').value=
 el('dExport').onclick=()=>{const data=exportText(),url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='jarvis-project.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status('خروجی آماده است؛ فایل یا متن JSON را نگه دارید.')};
 function importText(text){try{if(text.length>150000)throw Error('size');const value=validate(JSON.parse(text));if(!confirm('حافظه پروژه فعلی با نسخه واردشده جایگزین شود؟'))return;if(persist(value)){render();el('dJson').value='';document.dispatchEvent(new Event('jarvis-dev-json-imported'))}}catch{status('JSON معتبر نیست؛ حافظه موجود عوض نشد.')}}
 el('dImport').onclick=()=>el('dFile').click();el('dFile').onchange=async()=>{const file=el('dFile').files[0];try{if(file&&file.size<=300000)importText(await file.text());else if(file)status('فایل بیش از حد بزرگ است.')}catch{status('خواندن فایل ناموفق بود.')}finally{el('dFile').value=''}};
-el('dImportText').onclick=()=>importText(el('dJson').value);
+el('dImportText').onclick=()=>importText(el('dJson').value);el('dClearProject').onclick=()=>{if(confirm('تمام حافظه پروژه و کارهای آن روی همین دستگاه حذف شود؟')&&persist(blank())){render();el('dJson').value='';el('dNewTask').value='';status('حافظه پروژه حذف شد.')}};
 el('dCommand').onclick=()=>enterCore();el('dSettings').onclick=()=>panel09('systemOverlay');el('dAgents').onclick=()=>panel09('agentOverlay');el('dLegacy').onclick=()=>panel09('projectsOverlay');
 el('dVersion').textContent='V'+document.querySelector('meta[name="jarvis-release"]').content;
 function sync(){hub.hidden=hub.dataset.open!=='true'||!!activePanel()||directVoiceSession||mode==='listening'||mode==='speaking';el('homePanels').setAttribute('aria-expanded',String(!hub.hidden));const status=el('notice').textContent||el('coreState').textContent;if(el('dRuntime').textContent!==status)el('dRuntime').textContent=status}
@@ -1090,7 +1196,7 @@ speak=function(text,role,opts={}){
 };
 beep=function(){};
 function syncVoice(){const supported=native||!!(window.SpeechRecognition||window.webkitSpeechRecognition);e('dMic').textContent=mode==='listening'?'■ توقف گفتار':'🎙 شروع گفتار';e('dMute').setAttribute('aria-pressed',String(!voiceOn));e('dMute').textContent=voiceOn?'بی‌صدا':'فعال کردن صدا';e('dVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';const msg=mode==='listening'?'در حال گوش دادن…':mode==='processing'?'در حال پردازش…':mode==='speaking'?'در حال پاسخ صوتی…':!supported?'تشخیص صوتی در این مرورگر در دسترس نیست؛ تایپ کن.':e('notice').textContent;e('dVoiceStatus').textContent=msg}
-e('dMic').onclick=()=>{if(!native&&!window.SpeechRecognition&&!window.webkitSpeechRecognition){syncVoice();enterCore();return}document.getElementById('devHub').dataset.open='false';document.getElementById('devHub').hidden=true;enterVoiceCore();syncVoice()};
+e('dMic').onclick=()=>{if(!phaseAudioReady('transcribe_v1')&&!native&&!window.SpeechRecognition&&!window.webkitSpeechRecognition){syncVoice();enterCore();return}document.getElementById('devHub').dataset.open='false';document.getElementById('devHub').hidden=true;enterVoiceCore();syncVoice()};
 e('dMute').onclick=()=>{e('voice').click();syncVoice()};
 e('dVoiceLang').onclick=()=>{e('voiceLang').click();syncVoice()};
 new MutationObserver(syncVoice).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
@@ -1161,7 +1267,7 @@ const roles={code:'کد',test:'تست',report:'گزارش'},statuses={pending:'�
 let tasks=[];
 try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))tasks=raw.filter(t=>t&&typeof t.title==='string'&&t.title.length<=240&&Object.hasOwn(roles,t.role)&&Object.hasOwn(statuses,t.status)).slice(0,100)}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(tasks));e('dAgentStatus').textContent='تابلوی محلی ذخیره شد.'}catch{e('dAgentStatus').textContent='ذخیره ناموفق بود.'}}
-function render(){e('dAgentList').replaceChildren();for(const t of tasks){const card=document.createElement('div');card.className='d-card';const title=document.createElement('p');title.textContent=roles[t.role]+' — '+t.title;const state=document.createElement('select');state.setAttribute('aria-label','وضعیت: '+t.title);for(const [k,v] of Object.entries(statuses)){const o=document.createElement('option');o.value=k;o.textContent=v;state.append(o)}state.value=t.status;state.onchange=()=>{if(state.value==='approved'&&!confirm('نتیجه این وظیفه را بررسی و تأیید کرده‌ای؟')){state.value=t.status;return}t.status=state.value;save()};const remove=document.createElement('button');remove.textContent='حذف';remove.onclick=()=>{tasks=tasks.filter(x=>x!==t);save();render()};card.append(title,state,remove);e('dAgentList').append(card)}}
+function render(){e('dAgentList').replaceChildren();for(const t of tasks){const card=document.createElement('div');card.className='d-card';const title=document.createElement('p');title.textContent=roles[t.role]+' — '+t.title;const state=document.createElement('select');state.setAttribute('aria-label','وضعیت: '+t.title);for(const [k,v] of Object.entries(statuses)){const o=document.createElement('option');o.value=k;o.textContent=v;state.append(o)}state.value=t.status;state.onchange=()=>{if(state.value==='approved'&&!confirm('نتیجه این وظیفه را بررسی و تأیید کرده‌ای؟')){state.value=t.status;return}t.status=state.value;save()};const remove=document.createElement('button');remove.textContent='حذف';remove.onclick=()=>{tasks=tasks.filter(x=>x!==t);save();render()};const run=document.createElement('button');run.textContent='درخواست اجرای واقعی';run.onclick=async()=>{if(!phaseAvailable('agent_task_v1')){e('dAgentStatus').textContent='Disconnected / نیاز به اتصال سرور';return}if(!confirm('شرح همین وظیفه برای دریافت پیش‌نویس به سرور ارسال شود؟'))return;run.disabled=true;e('dAgentStatus').textContent='در انتظار پاسخ واقعی سرور…';try{const result=await phaseAgentTask(t.role,t.title);if(!tasks.includes(t))return;t.result=result;t.status='review';save();render();e('dAgentStatus').textContent='نتیجه سرور دریافت شد؛ هنوز تأیید نشده.'}catch{e('dAgentStatus').textContent='نتیجه واقعی دریافت نشد؛ وضعیت وظیفه تغییر نکرد.'}finally{run.disabled=false}};card.append(title,state,run,remove);if(typeof t.result==='string'){const result=document.createElement('pre');result.className='phase-status';result.textContent=t.result;card.append(result)}e('dAgentList').append(card)}}
 e('dAgentAdd').onclick=()=>{const title=e('dAgentTask').value.trim(),role=e('dAgentRole').value;if(!title||tasks.length>=100||!Object.hasOwn(roles,role))return;tasks.push({title,role,status:'pending'});e('dAgentTask').value='';save();render()};render();
 })();
 </script>
@@ -1223,7 +1329,7 @@ hub.querySelectorAll('[data-dpanel]').forEach(b=>b.onclick=()=>openDrawer(b.data
 const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id);if(id==='weatherOverlay'&&activePanel()?.id===id)loadWeather()};
 e('dCommand').onclick=()=>openLegacy('commandOverlay');e('dAgents').onclick=()=>openLegacy('agentOverlay');e('dSettings').onclick=()=>openLegacy('systemOverlay');e('dLegacy').onclick=()=>openLegacy('projectsOverlay');
 hub.querySelectorAll('[data-routine]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.routine==='test')openDrawer('dHardware');else if(b.dataset.routine==='work')openDrawer('dMemory')}));
-e('coreTrigger').onclick=()=>{closeDrawer();if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition)enterVoiceCore();else openLegacy('commandOverlay')};
+e('coreTrigger').onclick=()=>{closeDrawer();if(phaseRecord){finishPhaseRecording();return}if(phaseOutput){stopVoice();return}if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(phaseAudioReady('transcribe_v1')||native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition)enterVoiceCore();else openLegacy('commandOverlay')};
 function emergencyText(){if(busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();openLegacy('commandOverlay');if(activePanel()?.id==='commandOverlay')e('command').focus({preventScroll:true})}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();e('coreTrigger').focus({preventScroll:true})}else if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&ev.key.toLowerCase()==='p'&&!ev.repeat){ev.preventDefault();emergencyText()}});
 let tapCount=0,lastTap=0;
@@ -1249,7 +1355,7 @@ const replyKey='jarvis-dev-reply-archive-v1',replyPref='jarvis-dev-reply-archive
 let savedReplies=[],saveReplies=false;
 try{saveReplies=localStorage.getItem(replyPref)==='true';const raw=JSON.parse(localStorage.getItem(replyKey)||'[]');if(Array.isArray(raw))savedReplies=raw.filter(x=>x&&typeof x.question==='string'&&typeof x.answer==='string'&&typeof x.online==='boolean').slice(-24)}catch{}
 e('dSaveReplies').checked=saveReplies;
-function repliesRender(){e('dReplyArchive').replaceChildren();for(const item of savedReplies.slice().reverse()){const li=document.createElement('li'),q=document.createElement('strong'),a=document.createElement('p');q.textContent=item.question;a.textContent=(item.online?'AI · ':'LOCAL · ')+item.answer;li.append(q,a);e('dReplyArchive').append(li)}}
+function repliesRender(){e('dReplyArchive').replaceChildren();for(const item of savedReplies.slice().reverse()){const li=document.createElement('li'),q=document.createElement('strong'),a=document.createElement('p');q.textContent=item.question;a.textContent=(item.online?'AI · ':'LOCAL · ')+item.answer;const del=document.createElement('button');del.textContent='حذف این حافظه';del.onclick=()=>{if(!confirm('این مکالمه از حافظه دستگاه حذف شود؟'))return;savedReplies=savedReplies.filter(x=>x!==item);repliesPersist();repliesRender()};const resume=document.createElement('button');resume.textContent='ادامه با این زمینه';resume.onclick=()=>{if(!item.online||!connected||!verifiedAPI||!$('brainConsent').checked){e('dReplyArchiveStatus').textContent='برای ادامه زمینه آنلاین، اتصال معتبر لازم است.';return}if(confirm('این سؤال و پاسخ در حافظه نشست قرار بگیرد و با فرمان بعدی به سرور فعلی ارسال شود؟')){rememberExchange(item.question,item.answer);e('dReplyArchiveStatus').textContent='زمینه به نشست افزوده شد؛ هنوز ارسال نشده.'}};li.append(q,a,del,resume);e('dReplyArchive').append(li)}}
 function repliesPersist(){try{localStorage.setItem(replyKey,JSON.stringify(savedReplies));e('dReplyArchiveStatus').textContent='روی همین دستگاه ذخیره شد.';return true}catch{e('dReplyArchiveStatus').textContent='ذخیره ناموفق بود.';return false}}
 e('dSaveReplies').onchange=()=>{saveReplies=e('dSaveReplies').checked;try{localStorage.setItem(replyPref,String(saveReplies));e('dReplyArchiveStatus').textContent=saveReplies?'ذخیره پاسخ‌ها فعال شد.':'ذخیره پاسخ جدید متوقف شد.'}catch{e('dReplyArchiveStatus').textContent='ذخیره تنظیم ناموفق بود.'}};
 e('dClearReplies').onclick=()=>{if(confirm('پاسخ‌های ذخیره‌شده روی همین دستگاه پاک شوند؟')){savedReplies=[];repliesPersist();repliesRender()}};
@@ -1406,5 +1512,16 @@ function fit(){
 function queue(){if(!frame)frame=requestAnimationFrame(fit)}
 vv.addEventListener('resize',queue);vv.addEventListener('scroll',queue);window.addEventListener('resize',queue);document.addEventListener('focusin',queue);document.addEventListener('focusout',queue);fit();
 })();
+</script>
+<style>.phase-status{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.9em;line-height:1.75;color:#c8eaf1;background:rgba(5,20,32,.32);border:1px solid rgba(185,235,255,.13);padding:12px;border-radius:16px;max-height:240px;overflow:auto}#phaseAudioConsent{width:18px;height:18px;accent-color:#8ce2f2;vertical-align:middle}#dReplyArchive button{margin:6px 3px}</style>
+<script>
+phaseStatus();
+$('phaseCamera').onclick=()=>{$('dClose').click();panel09('cameraOverlay')};
+$('phaseVoiceConnect').onclick=()=>{$('dSettings').click();$('settings').click()};
+$('phaseAudioConsent').onchange=()=>{if(!$('phaseAudioConsent').checked){if(phaseRecord)stopListen();if(phaseOutput)stopVoice();for(const ctrl of phaseRequests)ctrl.abort()}phaseStatus()};
+$('brainConsent').onchange=()=>{if(!$('brainConsent').checked){if(phaseRecord)stopListen();if(phaseOutput)stopVoice();resetBrain()}phaseStatus()};
+$('connect').addEventListener('click',phaseUnlockAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(phaseRecord)stopListen();if(phaseOutput)stopVoice();for(const ctrl of phaseRequests)ctrl.abort()}});
+window.addEventListener('pagehide',()=>{if(phaseRecord)stopListen();if(phaseOutput)stopVoice();for(const ctrl of phaseRequests)ctrl.abort()});
 </script>
 </body></html>
