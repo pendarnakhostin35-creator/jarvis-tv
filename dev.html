@@ -412,6 +412,9 @@ body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay){background:rgba
 body #stage .overlay:is(.open,.sheet-exiting):not(#replyOverlay) .dial{background:linear-gradient(145deg,rgba(22,38,52,.46),rgba(10,18,28,.42));backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#b8e8ff38;box-shadow:0 -15px 55px #0004,inset 0 1px 0 #b3eaff24}
 body #stage .overlay:not(#replyOverlay) .dial input:not([type=checkbox]),body #stage .overlay:not(#replyOverlay) .dial select,body #stage .overlay:not(#replyOverlay) .dial textarea{background:rgba(5,13,24,.76);border-color:#b5dbf044;color:#f1f9ff}
 body #stage .overlay:not(#replyOverlay) .dial p,body #stage .overlay:not(#replyOverlay) .dial label{color:#cfdfeb}
+/* Slightly clearer glass on these two sheets; retain dark field backgrounds for readability. */
+body #stage .overlay:is(#commandOverlay,#agentOverlay):is(.open,.sheet-exiting){background:rgba(3,8,15,.075)!important;backdrop-filter:blur(23px) saturate(160%);-webkit-backdrop-filter:blur(23px) saturate(160%)}
+body #stage .overlay:is(#commandOverlay,#agentOverlay):is(.open,.sheet-exiting) .dial{background:linear-gradient(145deg,rgba(22,38,52,.36),rgba(10,18,28,.33));border-color:#b8e8ff38}
 </style>
 
 <style id="devSheetMotion">
@@ -566,7 +569,32 @@ function voiceStatus(text,ms=4200){clearTimeout(voiceStatusTimer);const el=$('vo
 function endDirectSession(){directVoiceSession=false;document.body.classList.remove('direct-voice')}
 function enableTV(){tvVoiceMode=true;endDirectSession();document.body.classList.add('tv-voice-only');$('coreTrigger').setAttribute('aria-label','فعال کردن گوش دادن صوتی جارویس');document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));$('coreTrigger').focus({preventScroll:true})}
 if(tvVoiceMode){document.body.classList.add('tv-voice-only');$('coreTrigger').setAttribute('aria-label','فعال کردن گوش دادن صوتی جارویس')}
-function listenFailed(text){const direct=voiceOnly();stopListen();if(direct&&!tvVoiceMode){clearTimeout(voiceStatusTimer);$('voiceStatus').hidden=true;endDirectSession();showPanel('commandOverlay');note(text+'؛ می‌توانید از میکروفون کیبورد یا تایپ استفاده کنید.');return}note(direct?text:text+'؛ فرمان را تایپ کنید.');if(direct)voiceStatus(text,8000)}
+// Keep microphone errors scoped to the current sheet rather than the resting HUD.
+const COMMAND_HINT='فرمان را بگویید یا با کیبورد گوشی تایپ کنید.';
+let micNotice='',micConsentRoute='';
+function iosSpeechDevice(){return /iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function clearMicNotice(){
+ const old=micNotice;micNotice='';micConsentRoute='';
+ for(const id of ['notice','commandHint','systemStatus','dVoiceStatus']){const el=$(id);if(el&&old&&el.textContent===old)el.textContent=id==='commandHint'?COMMAND_HINT:''}
+ const status=$('voiceStatus');if(status&&old&&status.textContent===old.slice(0,320))voiceStatus('',0);
+ if($('qMic')&&mode!=='listening')$('qMic').textContent='🎙 گوش دادن';
+}
+function micMessage(text){clearMicNotice();micNotice=String(text);note(micNotice)}
+function micConsent(route,fromCommand){
+ if(!iosSpeechDevice())return window.confirm(route==='server'?'حداکثر ۸ ثانیه صوت میکروفون به سرور مورد اعتماد ارسال می‌شود. بعد از توقف ضبط، متن برای تأیید نمایش داده می‌شود. ادامه؟':'برای تشخیص فرمان، مرورگر ممکن است صدا را به سرویس گفتار سیستم ارسال کند. ادامه می‌دهید؟');
+ if(fromCommand===true&&micConsentRoute===route&&activePanel()?.id==='commandOverlay'){clearMicNotice();return true}
+ // Safari can lose the initiating gesture when a modal confirm is dismissed.
+ // The explicit second tap stays in the same trusted click handler as recognition.start/getUserMedia.
+ endDirectSession();voiceStatus('',0);showPanel('commandOverlay');
+ micMessage(route==='server'?'با لمس «تأیید و شروع»، حداکثر ۸ ثانیه صدا به سرور مورد اعتماد ارسال می‌شود. یا فرمان را تایپ کنید.':'با لمس «تأیید و شروع»، مرورگر ممکن است صدا را برای تشخیص گفتار به سرویس سیستم ارسال کند. یا فرمان را تایپ کنید.');
+ micConsentRoute=route;$('qMic').textContent='🎙 تأیید و شروع';return false;
+}
+function listenFailed(text){
+ stopListen();endDirectSession();voiceStatus('',0);
+ if(tvVoiceMode){micMessage(String(text));voiceStatus(micNotice,8000);return}
+ showPanel('commandOverlay');micMessage(String(text)+'؛ می‌توانید فرمان را تایپ کنید یا از میکروفون کیبورد استفاده کنید.');
+ if(activePanel()?.id==='commandOverlay')$('command').focus({preventScroll:true});
+}
 
 // The older wrapper can leave its loading placeholder as a direct body text node.
 function clearBootText(){for(const node of [...document.body.childNodes])if(node.nodeType===3&&/Loading\s+JARVIS/i.test(node.textContent))node.remove()}
@@ -626,40 +654,42 @@ function cancelPhaseRecording(){
  const rec=phaseRecord;phaseRecord=null;if(!rec)return;
  clearTimeout(rec.timer);rec.cancelled=true;try{if(rec.recorder?.state!=='inactive')rec.recorder?.stop()}catch{};rec.stream?.getTracks().forEach(t=>t.stop());
 }
-function finishPhaseRecording(){const rec=phaseRecord;if(!rec||!rec.recorder||rec.recorder.state!=='recording')return;clearTimeout(rec.timer);rec.recorder.stop()}
+function finishPhaseRecording(){const rec=phaseRecord;if(!rec)return;if(!rec.recorder){listenFailed('درخواست میکروفون متوقف شد. [permission-cancelled · '+lang+']');return}if(rec.recorder.state!=='recording')return;clearTimeout(rec.timer);try{rec.recorder.stop()}catch(e){listenFailed(recognitionError(e?.name||'MediaRecorder error'))}}
 function phaseBlob64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('Audio read failed'));r.readAsDataURL(blob)})}
-async function phaseListen(){
+async function phaseListen(fromCommand=false){
  if(phaseRecord){finishPhaseRecording();return}
  if(busy||connecting)return;
  if(mode==='speaking')stopVoice();if(mode==='listening')stopListen();
- if(!phaseAudioReady('transcribe_v1')||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){note('ضبط صوت سرور فعال نیست یا دستگاه پشتیبانی نمی‌کند.');return}
- if(!confirm('حداکثر ۸ ثانیه صوت میکروفون به سرور مورد اعتماد ارسال می‌شود. بعد از توقف ضبط، متن برای تأیید نمایش داده می‌شود. ادامه؟'))return;
+ if(!phaseAudioReady('transcribe_v1')||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){listenFailed('ضبط صوت سرور در دسترس نیست. [MediaRecorder/getUserMedia unavailable · '+lang+']');return}
+ if(!micConsent('server',fromCommand)){if(!iosSpeechDevice())listenFailed('درخواست ضبط تأیید نشد. [consent-declined · '+lang+']');return}
+ clearMicNotice();
  phaseUnlockAudio();const rec={epoch:phaseEpoch,stream:null,recorder:null,chunks:[],timer:0,cancelled:false,language:lang};phaseRecord=rec;
- nativeSamples=[];actualSignal=false;setMode('listening','در انتظار مجوز میکروفون');voiceStatus('در حال ضبط؛ برای پایان روی هسته بزنید.',0);
+ nativeSamples=[];actualSignal=false;setMode('listening','در انتظار مجوز میکروفون');voiceStatus('در انتظار مجوز میکروفون…',0);
+ rec.timer=setTimeout(()=>{if(phaseRecord===rec)listenFailed('درخواست مجوز میکروفون به پایان نرسید. [getUserMedia timeout · '+lang+']')},30000);
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
   if(phaseRecord!==rec||rec.cancelled||document.hidden){stream.getTracks().forEach(t=>t.stop());return}
-  rec.stream=stream;capture=stream;
+  clearTimeout(rec.timer);rec.stream=stream;capture=stream;voiceStatus('در حال ضبط؛ برای پایان دوباره دکمه میکروفون را بزنید.',0);
   if(audioCtx){try{micSource=audioCtx.createMediaStreamSource(stream);micAnalyser=audioCtx.createAnalyser();micAnalyser.fftSize=512;micSource.connect(micAnalyser);actualSignal=true;speechSource='MIC RMS · REAL LEVEL'}catch{}}
   const codec=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
   const mr=codec?new MediaRecorder(stream,{mimeType:codec,audioBitsPerSecond:64000}):new MediaRecorder(stream);rec.recorder=mr;
   mr.ondataavailable=e=>{if(e.data.size)rec.chunks.push(e.data)};
-  mr.onerror=()=>{if(phaseRecord===rec){stopListen();voiceStatus('ضبط صوت ناموفق بود.')}};
+  mr.onerror=e=>{if(phaseRecord===rec)listenFailed('ضبط صوت ناموفق بود. '+recognitionError(e?.error?.name||e?.name||'MediaRecorder error'))};
   mr.onstop=async()=>{
    if(phaseRecord!==rec||rec.cancelled)return;
-   phaseRecord=null;clearTimeout(rec.timer);stopListen();busy=true;setMode('processing','در حال تبدیل صوت واقعی به متن');
+   phaseRecord=null;clearTimeout(rec.timer);stopListen();voiceStatus('',0);busy=true;setMode('processing','در حال تبدیل صوت واقعی به متن');
    try{
     const blob=new Blob(rec.chunks,{type:mr.mimeType||rec.chunks[0]?.type||''});
     if(!blob.size||blob.size>2000000||!/^audio\/(webm|mp4|ogg|wav|mpeg)(;|$)/i.test(blob.type))throw Error('Audio format');
     const audio_base64=await phaseBlob64(blob);
     if(document.hidden||!phaseAudioReady('transcribe_v1')||rec.epoch!==phaseEpoch)throw Error('Cancelled');
     const data=await phaseRequest('transcribe_v1','/api/transcribe',{audio_base64,mime_type:blob.type,language:rec.language});
-    if(!phaseAudioReady('transcribe_v1')||document.hidden||rec.epoch!==phaseEpoch||typeof data.text!=='string'||!data.text.trim())throw Error('No transcript');
+    if(rec.language!==lang){setMode('standby');return}if(!phaseAudioReady('transcribe_v1')||document.hidden||rec.epoch!==phaseEpoch||typeof data.text!=='string'||!data.text.trim())throw Error('No transcript');
     phaseProof.add('transcribe_v1');phaseStatus();busy=false;setMode('standby');endDirectSession();$('command').value=data.text.trim().slice(0,800);showPanel('commandOverlay');note('متن واقعی دریافت شد؛ برای ارسال به مغز مرکزی تأیید کنید.');
-   }catch{setMode('standby');voiceStatus('تبدیل صوت به متن انجام نشد؛ اتصال و مجوز را بررسی کنید.');note('تبدیل صوت به متن انجام نشد.')}finally{busy=false}
+   }catch(e){busy=false;setMode('standby');if(!document.hidden&&rec.epoch===phaseEpoch&&rec.language===lang)listenFailed('تبدیل صوت به متن انجام نشد. ['+String(e?.name||'Error').slice(0,80)+' · '+lang+']')}finally{busy=false}
   };
   mr.start();rec.timer=setTimeout(()=>{if(phaseRecord===rec)finishPhaseRecording()},8000);
- }catch{if(phaseRecord===rec){stopListen();voiceStatus('میکروفون یا ضبط در دسترس نیست.');note('میکروفون یا ضبط در دسترس نیست.')}}
+ }catch(e){if(phaseRecord===rec)listenFailed('خطای میکروفون یا ضبط. '+recognitionError(e?.name||'getUserMedia error'))}
 }
 function cleanPhaseOutput(){
  const out=phaseOutput;phaseOutput=null;ttsAnalyser=null;if(!out)return;
@@ -787,13 +817,13 @@ function voiceTest(language){if(busy||mode==='listening')return;const r=ROLE[sel
 $('testVoice').onclick=()=>voiceTest(responseLanguage());
 $('testVoiceFa').onclick=()=>voiceTest('fa-IR');$('testVoiceEn').onclick=()=>voiceTest('en-US');$('stopVoiceTest').onclick=stopVoice;
 $('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').textContent=voiceOn?'صدا: روشن':'صدا: خاموش';if(!voiceOn&&mode==='speaking')stopVoice();try{localStorage.setItem('jarvis-voice-enabled',String(voiceOn))}catch{}};
-$('voiceLang').onclick=()=>{if(mode==='listening')stopListen();lang=lang==='fa-IR'?'en-US':'fa-IR';$('voiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';refreshVoiceInfo();try{localStorage.setItem('jarvis-voice-lang',lang)}catch{}};
+$('voiceLang').onclick=()=>{if(mode==='listening')stopListen();clearMicNotice();if(mode==='standby')voiceStatus('',0);lang=lang==='fa-IR'?'en-US':'fa-IR';$('voiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';refreshVoiceInfo();try{localStorage.setItem('jarvis-voice-lang',lang)}catch{}};
 try{voiceOn=localStorage.getItem('jarvis-voice-enabled')!=='false';lang=localStorage.getItem('jarvis-voice-lang')==='en-US'?'en-US':'fa-IR';$('voice').textContent=voiceOn?'صدا: روشن':'صدا: خاموش';$('voiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English'}catch{}
 
 let recognition=null,micSource=null;
 const mobileSpeechCapture=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function recognitionError(code){
- const messages={'not-allowed':'مجوز تشخیص گفتار داده نشد؛ مجوز سایت را بررسی کنید.','service-not-allowed':'مرورگر اجازه استفاده از سرویس تشخیص گفتار را نمی‌دهد.','audio-capture':'مرورگر نتوانست از میکروفون صدا دریافت کند.','network':'ارتباط با سرویس تشخیص گفتار برقرار نشد؛ اینترنت را بررسی کنید.','language-not-supported':'زبان گفتار در این مرورگر پشتیبانی نمی‌شود؛ انگلیسی را امتحان کنید.','no-speech':'صدای قابل تشخیص دریافت نشد؛ دوباره صحبت کنید.','aborted':'تشخیص گفتار توسط مرورگر متوقف شد.','bad-grammar':'سرویس گفتار درخواست را نپذیرفت.'};
+ const messages={'not-allowed':'مجوز تشخیص گفتار داده نشد؛ مجوز سایت را بررسی کنید.','service-not-allowed':'مرورگر اجازه استفاده از سرویس تشخیص گفتار را نمی‌دهد.','audio-capture':'مرورگر نتوانست از میکروفون صدا دریافت کند.','network':'ارتباط با سرویس تشخیص گفتار برقرار نشد؛ اینترنت را بررسی کنید.','language-not-supported':'زبان گفتار در این مرورگر پشتیبانی نمی‌شود؛ انگلیسی را امتحان کنید.','no-speech':'صدای قابل تشخیص دریافت نشد؛ دوباره صحبت کنید.','aborted':'تشخیص گفتار توسط مرورگر متوقف شد.','bad-grammar':'سرویس گفتار درخواست را نپذیرفت.','NotAllowedError':'مجوز میکروفون داده نشد یا مرورگر آن را مسدود کرد.','PermissionDeniedError':'مجوز میکروفون رد شد.','NotFoundError':'میکروفونی پیدا نشد.','NotReadableError':'میکروفون قابل خواندن نیست یا در اختیار برنامه دیگری است.','AbortError':'دریافت صدا متوقف شد.','SecurityError':'مرورگر دسترسی به صدا را به دلیل محدودیت امنیتی مسدود کرد.','InvalidStateError':'سرویس گفتار یا ضبط در وضعیت آماده نیست.','NotSupportedError':'این قابلیت صوتی در مرورگر پشتیبانی نمی‌شود.','OverconstrainedError':'تنظیمات خواسته‌شده میکروفون پشتیبانی نمی‌شود.','TypeError':'رابط صوتی یا تنظیمات میکروفون در دسترس نیست.'};
  const key=String(code||'unknown').slice(0,80);
  return (messages[key]||'سرویس تشخیص گفتار پاسخ نداد.')+' ['+key+' · '+lang+']';
 }
@@ -809,13 +839,14 @@ async function attachMicLevel(run){
   if(run!==listenGeneration||mode!=='listening'){stream.getTracks().forEach(t=>t.stop());return}
   const source=audioCtx.createMediaStreamSource(stream),analyser=audioCtx.createAnalyser();analyser.fftSize=512;source.connect(analyser);
   capture=stream;micSource=source;micAnalyser=analyser;actualSignal=true;speechSource='MIC RMS · REAL LEVEL';
- }catch{stream?.getTracks().forEach(t=>t.stop())}
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());if(run===listenGeneration&&mode==='listening')micMessage('اندازه‌گیری موج صوتی در دسترس نیست؛ تشخیص گفتار ممکن است ادامه داشته باشد. '+recognitionError(e?.name))}
 }
 function acceptTranscript(t){t=String(t||'').trim().slice(0,800);const cleaned=t.replace(/^(?:hey\s+)?(?:jarvis|جارویس)\s*[,،:：-]?\s*/i,'').trim();if(!cleaned){if(voiceOnly())voiceStatus('فرمانی تشخیص داده نشد؛ دوباره OK بزنید.');else{showPanel('commandOverlay');note('فرمان خود را بگویید یا تایپ کنید.')}return}$('command').value=cleaned;addLine('VOICE INPUT',cleaned,'mine');if(voiceOnly()){send(cleaned);return}if(connected){showPanel('commandOverlay');note('برای تأیید ارسال فرمان، SEND را بزنید.')}else send(cleaned)}
-async function startListen(){if(phaseRecord){finishPhaseRecording();return}if(phaseAudioReady('transcribe_v1')&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia)return phaseListen();if(busy||connecting)return;if(mode==='speaking')stopVoice();if(mode==='listening'){stopListen();if(voiceOnly())voiceStatus('گوش دادن متوقف شد.');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!native&&!SR){listenFailed('این مرورگر رابط تشخیص گفتار ندارد. [API unavailable]');return}if(native&&typeof AndroidTV.listen!=='function'){listenFailed('میکروفون بومی در دسترس نیست.');return}
+async function startListen(fromCommand=false){if(phaseRecord){finishPhaseRecording();return}if(phaseAudioReady('transcribe_v1')&&window.MediaRecorder&&navigator.mediaDevices?.getUserMedia)return phaseListen(fromCommand);if(busy||connecting)return;if(mode==='speaking')stopVoice();if(mode==='listening'){stopListen();if(voiceOnly())voiceStatus('گوش دادن متوقف شد.');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!native&&!SR){listenFailed('این مرورگر رابط تشخیص گفتار ندارد. [SpeechRecognition unavailable · '+lang+']');return}if(native&&typeof AndroidTV.listen!=='function'){listenFailed('میکروفون بومی در دسترس نیست. [API unavailable]');return}
+if(!native&&!micConsent('speech',fromCommand)){if(!iosSpeechDevice())listenFailed('درخواست میکروفون تأیید نشد. [consent-declined · '+lang+']');return}
+clearMicNotice();
 const run=++listenGeneration;nativeSamples=[];lastAudioAt=0;actualSignal=false;speechSource='';setMode('listening','برای گفتن فرمان صحبت کنید');$('mic').textContent='■ توقف';if(tvVoiceMode){$('voiceStatus').hidden=true}else if(voiceOnly())voiceStatus('در انتظار فرمان صوتی…',0);
 if(native){try{AndroidTV.listen(lang);if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد؛ دوباره OK بزنید.')},45000)}catch{listenFailed('میکروفون در دسترس نیست.')}return}
-if(!window.confirm('برای تشخیص فرمان، مرورگر ممکن است صدا را به سرویس گفتار سیستم ارسال کند. ادامه می‌دهید؟')){stopListen();if(voiceOnly())voiceStatus('میکروفون فعال نشد.');return}
 try{recognition=new SR();recognition.lang=lang;recognition.interimResults=true;recognition.continuous=false;recognition.onresult=e=>{if(run!==listenGeneration||mode!=='listening')return;let t=Array.from(e.results).map(x=>x[0].transcript).join(' ').slice(0,800);if(!voiceOnly())$('command').value=t;if(e.results[e.results.length-1].isFinal){stopListen();acceptTranscript(t)}};recognition.onstart=()=>{if(run!==listenGeneration)return;const msg='سرویس گفتار فعال شد؛ اکنون صحبت کنید.';note(msg);if(voiceOnly()&&!tvVoiceMode)voiceStatus(msg,0)};
 recognition.onaudiostart=()=>{if(run!==listenGeneration)return;const msg='دریافت صوت آغاز شد؛ فرمان را بگویید.';note(msg);if(voiceOnly()&&!tvVoiceMode)voiceStatus(msg,0)};
 recognition.onerror=e=>{if(run!==listenGeneration)return;listenFailed(recognitionError(e.error))};
@@ -824,7 +855,7 @@ recognition.start();
 // Mobile recognition owns the microphone; a second getUserMedia capture can conflict.
 if(!mobileSpeechCapture())void attachMicLevel(run);
 if(run===listenGeneration)listenTimer=setTimeout(()=>{if(run===listenGeneration&&mode==='listening')listenFailed('فرمانی دریافت نشد. [timeout · '+lang+']')},30000);
-}catch(e){listenFailed(recognitionError(e?.name))}}
+}catch(e){listenFailed(recognitionError(e?.name||e?.error))}}
 function stopListen(){cancelPhaseRecording();++listenGeneration;clearTimeout(listenTimer);if(mode==='listening')setMode('standby');if(native){try{AndroidTV.stopListening()}catch{}}else{let old=recognition;recognition=null;try{old?.abort()}catch{}capture?.getTracks().forEach(t=>t.stop());capture=null;try{micSource?.disconnect()}catch{}micSource=null;micAnalyser=null}actualSignal=false;speechSource='';$('mic').textContent='🎙 گوش دادن'}
 $('mic').onclick=startListen;
 function syncCommandSpeechLang(){$('qVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English'}
@@ -1023,7 +1054,7 @@ if(!wsAvailable)wsStatus('خواندن حافظه محلی ممکن نبود.');
 let replyTimer=0,weatherTimer=0,weatherEpoch=0,weatherPinned=false,cameraStream=null,cameraEpoch=0,wakeRecognition=null,wakeTimer=0,missionKind='',missionChecks=[],missionMeta={};
 const bounded=(promise,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('timeout')),ms);Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})});
 function activePanel(){return document.querySelector('.overlay.open')}
-function hidePanel(id,restore=true){const o=$(id);if(!o?.classList.contains('open'))return true;if(id==='commandOverlay'&&mode==='listening')stopListen();if(id==='cameraOverlay')cameraOff();if(id==='weatherOverlay'){clearTimeout(weatherTimer);++weatherEpoch}if(id==='replyOverlay')clearTimeout(replyTimer);o.classList.remove('open');if(restore&&!activePanel())$('coreTrigger').focus({preventScroll:true});return true}
+function hidePanel(id,restore=true){const o=$(id);if(!o?.classList.contains('open'))return true;if(id==='commandOverlay'&&mode==='listening'){stopListen();voiceStatus('',0)}clearMicNotice();if(id==='commandOverlay')$('commandHint').textContent=COMMAND_HINT;if(id==='cameraOverlay')cameraOff();if(id==='weatherOverlay'){clearTimeout(weatherTimer);++weatherEpoch}if(id==='replyOverlay')clearTimeout(replyTimer);o.classList.remove('open');if(restore&&!activePanel())$('coreTrigger').focus({preventScroll:true});return true}
 function showPanel(id){if(directVoiceSession&&!tvVoiceMode)return false;const old=activePanel();if(old?.id===id)return true;if(old?.id==='projectsOverlay'&&!wsCanLeave())return false;if(old)hidePanel(old.id,false);stopWake();const el=$(id);el.classList.add('open');const focus=id==='commandOverlay'?$('qMic'):el.querySelector('button,input,select,a[href]');focus?.focus({preventScroll:true});return true}
 function showReply(text,ms=8000){if(tvVoiceMode){showTVReply(text,ms);return}if(voiceOnly()){voiceStatus(text,Math.min(ms,6500));return}if(activePanel()&&activePanel().id!=='replyOverlay')return;clearTimeout(replyTimer);$('replyText').textContent=String(text);$('replyOverlay').classList.add('open');replyTimer=setTimeout(()=>hidePanel('replyOverlay'),ms)}
 function announce(fa,en,display=true){if(display)showReply(fa);note(fa);if(voiceOn){if(mode==='speaking')stopVoice();speakPreferred(fa,en,ROLE[selected].id)}}
@@ -1060,7 +1091,7 @@ async function cameraOn(){if(native||!navigator.mediaDevices?.getUserMedia){$('c
 function init09(){document.body.dataset.agent=ROLE[selected].id;
 $('commandMount').append($('commandForm'));$('agentMount').append($('agentList'));for(const id of ['refreshButton','updateSource','settings','voice','voiceLang','exit'])$('systemMount').append($(id));$('systemMount').append($('mic'));$('coreTrigger').onclick=enterCore;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hidePanel(b.dataset.close));document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>{hidePanel('helpOverlay');send(b.dataset.command)});
-$('qMic').onclick=()=>{if(mode==='listening')stopListen();else startListen()};
+$('qMic').onclick=()=>{if(phaseRecord)finishPhaseRecording();else if(mode==='listening'){stopListen();clearMicNotice();voiceStatus('',0);$('commandHint').textContent=COMMAND_HINT}else startListen(true)};
 for(const [id,panel] of [['qAgents','agentOverlay'],['qProjects','projectsOverlay'],['qMusic','musicOverlay'],['qMissions','missionOverlay'],['qCamera','cameraOverlay'],['qSystem','systemOverlay'],['qHelp','helpOverlay']])$(id).onclick=()=>panel09(panel);
 $('qWeather').onclick=()=>{if(!tvVoiceMode){panel09('weatherOverlay');loadWeather()}};$('wakeToggle').onclick=startWake;$('wakeIndicator').onclick=stopWake;
 $('weatherLoad').onclick=()=>loadWeather();$('weatherCity').onchange=()=>loadWeather();$('coarseLoc').onclick=locationWeather;$('weatherHold').onclick=()=>{weatherPinned=!weatherPinned;clearTimeout(weatherTimer);$('weatherHold').textContent=weatherPinned?'بستن خودکار خاموش':'باز بماند';if(!weatherPinned)weatherClose()};
@@ -1195,8 +1226,8 @@ speak=function(text,role,opts={}){
  return originalSpeak(short(text),role,{...opts,displayText:opts.displayText||text,english:opts.english?short(opts.english):undefined});
 };
 beep=function(){};
-function syncVoice(){const supported=native||!!(window.SpeechRecognition||window.webkitSpeechRecognition);e('dMic').textContent=mode==='listening'?'■ توقف گفتار':'🎙 شروع گفتار';e('dMute').setAttribute('aria-pressed',String(!voiceOn));e('dMute').textContent=voiceOn?'بی‌صدا':'فعال کردن صدا';e('dVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';const msg=mode==='listening'?'در حال گوش دادن…':mode==='processing'?'در حال پردازش…':mode==='speaking'?'در حال پاسخ صوتی…':!supported?'تشخیص صوتی در این مرورگر در دسترس نیست؛ تایپ کن.':e('notice').textContent;e('dVoiceStatus').textContent=msg}
-e('dMic').onclick=()=>{if(!phaseAudioReady('transcribe_v1')&&!native&&!window.SpeechRecognition&&!window.webkitSpeechRecognition){syncVoice();enterCore();return}document.getElementById('devHub').dataset.open='false';document.getElementById('devHub').hidden=true;enterVoiceCore();syncVoice()};
+function syncVoice(){const supported=native||!!(window.SpeechRecognition||window.webkitSpeechRecognition)||(phaseAudioReady('transcribe_v1')&&!!window.MediaRecorder&&!!navigator.mediaDevices?.getUserMedia);e('dMic').textContent=mode==='listening'?'■ توقف گفتار':'🎙 شروع گفتار';e('dMute').setAttribute('aria-pressed',String(!voiceOn));e('dMute').textContent=voiceOn?'بی‌صدا':'فعال کردن صدا';e('dVoiceLang').textContent=lang==='fa-IR'?'FA / فارسی':'EN / English';const msg=mode==='listening'?'در حال گوش دادن…':mode==='processing'?'در حال پردازش…':mode==='speaking'?'در حال پاسخ صوتی…':micNotice||(!supported?'تشخیص صوتی در این مرورگر در دسترس نیست؛ تایپ کن.':e('notice').textContent);e('dVoiceStatus').textContent=msg}
+e('dMic').onclick=()=>{if(!phaseAudioReady('transcribe_v1')&&!native&&!window.SpeechRecognition&&!window.webkitSpeechRecognition){document.getElementById('devHub').dataset.open='false';document.getElementById('devHub').hidden=true;listenFailed('این مرورگر رابط تشخیص گفتار ندارد. [SpeechRecognition unavailable · '+lang+']');syncVoice();return}document.getElementById('devHub').dataset.open='false';document.getElementById('devHub').hidden=true;enterVoiceCore();syncVoice()};
 e('dMute').onclick=()=>{e('voice').click();syncVoice()};
 e('dVoiceLang').onclick=()=>{e('voiceLang').click();syncVoice()};
 new MutationObserver(syncVoice).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
@@ -1318,7 +1349,7 @@ setInterval(check,120000);window.addEventListener('online',check);document.addEv
 (() => {
 'use strict';
 const e=id=>document.getElementById(id),hub=e('devHub'),toggle=e('homePanels'),panels=[...hub.querySelectorAll('section.d-card')];
-function closeDrawer(){hub.dataset.open='false';hub.hidden=true;toggle.setAttribute('aria-expanded','false')}
+function closeDrawer(){if(!hub.hidden){clearMicNotice();if(mode==='listening'){stopListen();voiceStatus('',0)}}hub.dataset.open='false';hub.hidden=true;toggle.setAttribute('aria-expanded','false')}
 function openDrawer(id='dHome'){endDirectSession();if(activePanel()?.id==='projectsOverlay'&&!wsCanLeave())return;document.querySelectorAll('.overlay.open').forEach(o=>hidePanel(o.id,false));if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();clearBrainReply();voiceStatus('');panels.forEach(p=>p.hidden=p.id!==id);e('dDrawerNav').hidden=id!=='dHome';e('dBack').hidden=id==='dHome';e('dSheetTitle').textContent=id==='dHome'?'پنل‌ها':(e(id)?.querySelector('h2')?.textContent||'پنل‌ها');hub.dataset.open='true';hub.hidden=false;hub.scrollTop=0;hub.querySelector('.d-wrap').scrollTop=0;toggle.setAttribute('aria-expanded','true');hub.querySelectorAll('[data-dpanel]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dpanel===id)));e('dClose').focus({preventScroll:true})}
 closeDrawer();panels.forEach(p=>p.hidden=true);
 toggle.onclick=()=>hub.hidden?openDrawer():closeDrawer();
@@ -1329,7 +1360,7 @@ hub.querySelectorAll('[data-dpanel]').forEach(b=>b.onclick=()=>openDrawer(b.data
 const openLegacy=(id)=>{closeDrawer();endDirectSession();panel09(id);if(id==='weatherOverlay'&&activePanel()?.id===id)loadWeather()};
 e('dCommand').onclick=()=>openLegacy('commandOverlay');e('dAgents').onclick=()=>openLegacy('agentOverlay');e('dSettings').onclick=()=>openLegacy('systemOverlay');e('dLegacy').onclick=()=>openLegacy('projectsOverlay');
 hub.querySelectorAll('[data-routine]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.routine==='test')openDrawer('dHardware');else if(b.dataset.routine==='work')openDrawer('dMemory')}));
-e('coreTrigger').onclick=()=>{closeDrawer();if(phaseRecord){finishPhaseRecording();return}if(phaseOutput){stopVoice();return}if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(phaseAudioReady('transcribe_v1')||native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition)enterVoiceCore();else openLegacy('commandOverlay')};
+e('coreTrigger').onclick=()=>{closeDrawer();if(phaseRecord){finishPhaseRecording();return}if(phaseOutput){stopVoice();return}if(mode==='listening'){stopListen();voiceStatus('');return}if(mode==='speaking'){stopVoice();return}if(phaseAudioReady('transcribe_v1')||native||tvVoiceMode||window.SpeechRecognition||window.webkitSpeechRecognition||iosSpeechDevice())enterVoiceCore();else openLegacy('commandOverlay')};
 function emergencyText(){if(busy||connecting)return;if(mode==='listening')stopListen();if(mode==='speaking')stopVoice();openLegacy('commandOverlay');if(activePanel()?.id==='commandOverlay')e('command').focus({preventScroll:true})}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!hub.hidden){closeDrawer();e('coreTrigger').focus({preventScroll:true})}else if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&ev.key.toLowerCase()==='p'&&!ev.repeat){ev.preventDefault();emergencyText()}});
 let tapCount=0,lastTap=0;
